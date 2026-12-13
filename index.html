@@ -1,0 +1,2646 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>情報データ処理型</title>
+<style>
+:root{
+--bg:#fcfcfb; --card:#ffffff; --ink:#1a222b; --sub:#5a6773;
+--line:#dde3e8; --line-strong:#aebbc5;
+--accent:#0d6079; --accent-deep:#0a4c61; --accent-soft:#e8f1f4;
+--bar:#2e8bab; --ok:#177245; --ok-soft:#e2f2e7; --ng:#b3372f; --ng-soft:#fbe9e7;
+--blank:#b3372f;
+--shadow-card:0 1px 3px rgba(26,34,43,.07);
+}
+@media (prefers-color-scheme: dark){
+:root{
+--bg:#11161c; --card:#171e26; --ink:#e9eef3; --sub:#a3b1bd;
+--line:#2c3844; --line-strong:#4a5a68;
+--accent:#5fc3e0; --accent-deep:#8fd4ea; --accent-soft:#1d3342;
+--bar:#3d9dbf; --ok:#5ec98d; --ok-soft:#1c3527; --ng:#f08a82; --ng-soft:#3d2321;
+--blank:#f08a82;
+--shadow-card:0 1px 3px rgba(0,0,0,.4);
+}
+}
+*{box-sizing:border-box}
+body{
+margin:0; background:var(--bg); color:var(--ink);
+font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;
+font-size:16px; line-height:1.75; -webkit-text-size-adjust:100%;
+padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+}
+main{max-width:820px; margin:0 auto; padding:20px 20px 72px}
+html{scroll-behavior:smooth}
+a,button{-webkit-tap-highlight-color:transparent}
+a:focus-visible,button:focus-visible{outline:3px solid var(--accent); outline-offset:2px}
+@media (prefers-reduced-motion: reduce){
+html{scroll-behavior:auto}
+*,*::before,*::after{transition:none !important; animation:none !important}
+}
+.en{font-family:inherit; letter-spacing:.01em}
+
+/* ---------- page switching ---------- */
+.page{display:none}
+.page.active{display:block}
+.page-nav{
+position:sticky; top:0; z-index:20;
+background:color-mix(in srgb, var(--bg) 92%, transparent);
+backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+border-bottom:1px solid var(--line);
+padding:8px 0;
+}
+.page-nav-inner{max-width:820px; margin:0 auto; padding:0 20px}
+.page-nav-track{display:grid; grid-template-columns:repeat(4,1fr); gap:6px}
+.page-nav a{
+display:grid; place-items:center; min-height:48px; padding:8px 4px;
+color:var(--sub); border-radius:10px;
+font-weight:700; font-size:1rem; text-decoration:none; text-align:center;
+transition:background .18s ease,color .18s ease;
+}
+@media (hover:hover){.page-nav a:hover{color:var(--accent); background:var(--accent-soft)}}
+.page-nav a[aria-current="page"]{background:var(--accent); color:#fff}
+@media (prefers-color-scheme: dark){
+.page-nav a[aria-current="page"]{color:#0b141c}
+}
+
+/* ---------- cover ---------- */
+/* cover only: generous whitespace so the front page breathes;
+   the width cap keeps it from stretching on landscape tablets,
+   where the question pages use the full width */
+#page-cover{max-width:880px; margin:0 auto}
+.cover{padding:84px 20px 56px; border-bottom:2px solid var(--ink); margin-bottom:16px}
+.cover .cover-en{margin:0 0 16px; font-size:.85rem; letter-spacing:.14em; color:var(--sub)}
+.cover h1{
+margin:0; font-size:clamp(2.1rem,9vw,3.4rem); line-height:1.25;
+letter-spacing:.05em; white-space:nowrap; color:var(--ink);
+}
+.cover .subtitle{margin:28px 0 0; max-width:36em; font-size:1.05rem; line-height:1.95; color:var(--ink)}
+
+/* ---------- front sections (toc / exam / about): flat, rule-headed ---------- */
+.front-card{padding:56px 20px 12px}
+.front-card h2{
+margin:0 0 14px; padding-bottom:16px;
+font-size:1.3rem; line-height:1.4; color:var(--ink); letter-spacing:.03em;
+border-bottom:2px solid var(--ink);
+}
+.toc{list-style:none; margin:0; padding:0}
+.toc li{border-bottom:1px solid var(--line)}
+.toc a{
+display:flex; align-items:baseline; gap:18px; padding:22px 8px;
+color:var(--ink); text-decoration:none; min-height:64px; border-radius:8px;
+transition:background .18s ease;
+}
+@media (hover:hover){.toc a:hover{background:var(--accent-soft)}}
+.toc a:active{color:var(--accent)}
+.toc .toc-no{flex:0 0 auto; min-width:3.4em; font-weight:800; color:var(--accent)}
+.toc .toc-title{flex:1 1 auto; min-width:0; font-weight:600; word-break:keep-all; line-break:strict; overflow-wrap:normal}
+.toc .toc-count{margin-left:auto; flex:0 0 auto; color:var(--sub); font-size:.9rem; white-space:nowrap}
+.about p{margin:28px 0 0; line-height:1.95}
+.cover-credit{
+margin:72px 0 0; padding:0 20px; text-align:right;
+font-size:.9rem; letter-spacing:.08em; color:var(--sub);
+}
+.exam>p{margin:28px 0 0; line-height:1.95}
+.exam-types{list-style:none; margin:16px 0 0; padding:0}
+.exam-types li{
+display:grid; grid-template-columns:9.5em 5.5em 1fr; gap:4px 24px;
+align-items:baseline; padding:26px 4px; border-bottom:1px solid var(--line);
+line-height:1.9;
+}
+.exam-types .type-name{font-weight:800; color:var(--ink); white-space:nowrap}
+.exam-types .marks{color:var(--sub); font-size:.92rem; font-weight:700; white-space:nowrap}
+.exam-types .type-desc{color:var(--ink)}
+@media (max-width:600px){
+.cover{padding:60px 8px 44px; margin-bottom:12px}
+.cover .subtitle{margin-top:22px}
+.front-card{padding:44px 8px 8px}
+.cover-credit{margin-top:56px; padding:0 8px}
+.about p,.exam>p{margin-top:24px}
+.exam-types{margin-top:12px}
+.exam-types li{grid-template-columns:1fr auto; gap:6px 14px; padding:22px 2px}
+.exam-types .type-desc{grid-column:1 / -1}
+.toc a{gap:12px; padding:19px 4px; min-height:60px}
+main{padding:16px 14px 64px}
+.page-nav-inner{padding:0 14px}
+}
+
+/* ---------- chapter heads ---------- */
+.chapter-head{padding:38px 4px 22px; border-bottom:2px solid var(--ink); margin-bottom:6px}
+.chapter-head h2{margin:0; font-size:clamp(1.65rem,5.5vw,2.1rem); line-height:1.35; color:var(--ink); letter-spacing:.03em; word-break:keep-all}
+.chapter-head .chapter-desc{margin:18px 0 0; font-size:1.05rem; font-weight:700; line-height:1.9}
+.chapter-head .chapter-how{margin:10px 0 0; font-size:.98rem; line-height:1.95; color:var(--ink)}
+.format-note{color:var(--ink); font-size:.98rem; line-height:1.9; margin:0 2px 14px}
+
+/* ---------- chapter table of contents (daimon numbers) ---------- */
+.chapter-toc{padding:26px 4px 2px}
+.chapter-toc h3{
+margin:0 0 14px; padding-bottom:8px; font-size:1.15rem; color:var(--ink);
+letter-spacing:.03em; border-bottom:1px solid var(--line-strong);
+}
+.daimon-index{
+list-style:none; margin:0; padding:0;
+display:grid; grid-template-columns:repeat(4,1fr); gap:9px;
+}
+.daimon-index a{
+display:grid; place-items:center; min-height:52px; padding:8px 6px;
+color:var(--accent); border:1.5px solid var(--line); border-radius:12px;
+font-weight:700; text-decoration:none; text-align:center;
+transition:border-color .18s ease,background .18s ease;
+}
+@media (hover:hover){.daimon-index a:hover{border-color:var(--accent); background:var(--accent-soft)}}
+.daimon-index a:active{border-color:var(--accent); background:var(--accent-soft)}
+
+/* ---------- daimon: one material set plus its sub-questions ---------- */
+.daimon{
+scroll-margin-top:84px;
+margin-top:56px; padding-top:30px; border-top:1px solid var(--line-strong);
+}
+.daimon-head{
+display:flex; align-items:baseline; gap:6px 20px; flex-wrap:wrap;
+margin:0 0 18px; border-radius:8px;
+}
+.daimon-title{margin:0; font-size:1.45rem; line-height:1.35; letter-spacing:.05em; color:var(--ink); white-space:nowrap}
+.daimon-head .format-note{margin:0; flex:1 1 280px}
+
+/* prev / next page links */
+.page-links{display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; margin:64px 0 0}
+.page-links a{
+display:grid; place-items:center; min-height:52px; padding:10px 24px;
+color:var(--accent); border:1.5px solid var(--line); border-radius:999px;
+font-weight:700; text-decoration:none;
+transition:border-color .18s ease,background .18s ease;
+}
+@media (hover:hover){.page-links a:hover{border-color:var(--accent); background:var(--accent-soft)}}
+.page-links .spacer{flex:1}
+
+/* ---------- material cards: the only boxed surfaces besides choices ---------- */
+.card{
+background:var(--card); border:1px solid var(--line); border-radius:16px;
+padding:22px; margin-bottom:18px; box-shadow:var(--shadow-card);
+scroll-margin-top:84px;
+}
+@media (max-width:560px){.card{padding:18px 16px}}
+.card h3{margin:0 0 12px; font-size:1.05rem; letter-spacing:.02em; color:var(--ink)}
+/* format 3 question blocks are not material: keep them flat */
+#page-format3 .daimon>.card:nth-child(3),
+#page-format3 .daimon>.card:nth-child(4){
+background:transparent; border:none; box-shadow:none; padding:4px 2px; margin-bottom:8px;
+}
+
+/* chart */
+.chart-title{text-align:center; font-weight:700; margin:0; font-size:1.08rem}
+.chart-unit{text-align:center; color:var(--sub); font-size:.85rem; margin:0 0 6px}
+svg.chart{width:100%; height:auto; display:block}
+svg.chart>.bar{fill:var(--bar)}
+svg.chart>.grid{stroke:var(--line); stroke-width:1}
+svg.chart>.axis{stroke:var(--sub); stroke-width:1.5}
+svg.chart text{fill:var(--ink); font-family:inherit}
+svg.chart>.val{font-size:17px; font-weight:700; text-anchor:middle}
+svg.chart>.mon{font-size:17px; text-anchor:middle; fill:var(--sub)}
+svg.chart>.ylab{font-size:15px; text-anchor:end; fill:var(--sub)}
+
+/* ---------- questions ---------- */
+.q{padding:22px 2px 6px; border-top:1px solid var(--line); scroll-margin-top:84px}
+.q:first-of-type{border-top:none; padding-top:8px}
+.q.q-card{padding:22px 2px 6px; margin-bottom:0}
+.q-label{margin:0 0 8px; font-weight:800; font-size:.95rem; letter-spacing:.04em; color:var(--ink)}
+.q-text{font-size:1.15rem; margin:0 0 16px; line-height:1.65; font-weight:500}
+.blank{color:var(--blank); font-weight:700; letter-spacing:.05em; white-space:nowrap}
+
+/* choices: 4-choice questions are always a 2x2 grid (ア イ / ウ エ),
+   even on phones. The longer 6 statements of format 3 go two-column
+   from tablet-portrait width (700px, e.g. a 768px school tablet);
+   phones below that stay one-column. */
+.choices{display:grid; gap:10px}
+.choices-4{grid-template-columns:1fr 1fr}
+.choices-6{grid-template-columns:1fr}
+@media (min-width:700px){.choices-6{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.choices{gap:8px}}
+button.choice{
+display:flex; align-items:center; gap:10px; text-align:left; width:100%; height:100%;
+min-height:58px; padding:12px 14px; font-size:1.02rem; line-height:1.5;
+background:var(--card); color:var(--ink);
+border:1.5px solid var(--line-strong); border-radius:12px; cursor:pointer;
+font-family:inherit;
+transition:border-color .16s ease,background .16s ease;
+overflow-wrap:break-word;
+}
+.choices-6 button.choice{font-size:.98rem; padding:12px 14px; line-height:1.55}
+@media (max-width:560px){
+button.choice{font-size:.98rem; padding:11px 12px; gap:8px; min-height:56px}
+}
+@media (hover:hover){
+button.choice:not(:disabled):hover{border-color:var(--accent); background:var(--accent-soft)}
+}
+button.choice>.mark{
+flex:0 0 auto; width:29px; height:29px; border-radius:50%;
+display:grid; place-items:center; font-size:.86rem; font-weight:700;
+background:var(--accent-soft); color:var(--accent);
+transition:background .16s ease,color .16s ease;
+}
+button.choice:active{border-color:var(--accent)}
+button.choice.selected{border-color:var(--accent); background:var(--accent-soft)}
+button.choice.selected>.mark{background:var(--accent); color:#fff}
+@media (prefers-color-scheme: dark){button.choice.selected>.mark{color:#0b141c}}
+button.choice.correct{border-color:var(--ok); background:var(--ok-soft)}
+button.choice.correct>.mark{background:var(--ok); color:#fff}
+button.choice.wrong{border-color:var(--ng); background:var(--ng-soft)}
+button.choice.wrong>.mark{background:var(--ng); color:#fff}
+button.choice:disabled{cursor:default; opacity:1}
+button.choice.dim{opacity:.5}
+.feedback{display:none; margin:16px 0 8px; padding:15px 16px; border-radius:10px; font-size:.98rem; line-height:1.95}
+.feedback.show{display:block}
+.feedback.ok{background:var(--ok-soft)}
+.feedback.ng{background:var(--ng-soft)}
+.feedback>.verdict{font-weight:800; margin-right:.5em}
+.feedback.ok>.verdict{color:var(--ok)}
+.feedback.ng>.verdict{color:var(--ng)}
+.retry{
+display:none; margin:4px 0 10px; min-height:44px; padding:7px 18px;
+background:none; border:1.5px solid var(--line); border-radius:999px;
+color:var(--sub); font-size:.9rem; cursor:pointer; font-family:inherit;
+transition:border-color .16s ease,color .16s ease;
+}
+@media (hover:hover){.retry:hover{border-color:var(--accent); color:var(--accent)}}
+.retry.show{display:inline-block}
+
+/* landed-on highlight when jumping from the daimon index */
+@keyframes land-flash{
+0%{box-shadow:0 0 0 3px var(--accent)}
+100%{box-shadow:0 0 0 3px transparent}
+}
+.landed{animation:land-flash 1.6s ease-out 1}
+.daimon.landed{animation:none}
+.daimon.landed .daimon-head{animation:land-flash 1.6s ease-out 1}
+
+/* dialogue */
+.dialogue p{margin:0 0 12px; font-size:1.06rem; line-height:1.7}
+.dialogue p:last-child{margin-bottom:2px}
+.who{font-weight:800; color:var(--ink); margin-right:.45em}
+
+/* ---------- tables: horizontal rules only ---------- */
+table{width:100%; border-collapse:collapse; font-size:1rem; line-height:1.55}
+caption{text-align:left; font-weight:800; padding:0 0 10px; font-size:1.05rem; color:var(--ink)}
+th,td{
+border-bottom:1px solid var(--line); padding:10px 12px;
+text-align:left; vertical-align:top; word-break:keep-all; overflow-wrap:normal;
+}
+th{font-weight:800; border-bottom:2px solid var(--line-strong)}
+td.num,th.num{text-align:right; white-space:nowrap}
+.xcell{color:var(--blank); font-weight:800; text-align:center; font-size:1.05rem; background:var(--ng-soft)}
+/* the two format-3 tables stack: side by side squeezes the time
+   columns until times wrap, so each table gets the full card width */
+.tables-2{display:grid; grid-template-columns:1fr; gap:30px}
+.lesson-table{font-size:.98rem}
+.lesson-table th,.lesson-table td{padding:9px 10px}
+.lesson-table td:nth-child(3){white-space:nowrap}
+
+/* format 3 */
+.judge-row{display:flex; align-items:center; gap:14px; margin-top:16px; flex-wrap:wrap}
+button.judge{
+min-height:52px; padding:11px 34px; font-size:1rem; font-weight:700;
+background:var(--accent); color:#fff; border:none; border-radius:999px; cursor:pointer;
+font-family:inherit;
+transition:opacity .16s ease;
+}
+@media (prefers-color-scheme: dark){button.judge{color:#0b141c}}
+@media (hover:hover){button.judge:not(:disabled):hover{opacity:.88}}
+button.judge:disabled{opacity:.35; cursor:default}
+.judge-hint{color:var(--ink); font-size:.95rem; line-height:1.9}
+.reasons{display:none; margin:18px 0 6px; padding:16px 17px; background:var(--accent-soft); border-radius:10px}
+.reasons.show{display:block}
+.reasons p{margin:0 0 11px; font-size:.96rem; line-height:1.95}
+.reasons p:last-child{margin-bottom:0}
+.r-ok{color:var(--ok); font-weight:800}
+.r-ng{color:var(--ng); font-weight:800}
+
+/* ---------- school-tablet sizing (portrait 768px and up) ----------
+   The assumed device is a school-issued tablet (~10in, either
+   orientation): body text steps up to 18px and tap targets grow;
+   phones below 700px keep the compact sizing above. */
+@media (min-width:700px){
+body{font-size:18px}
+main{padding:24px 24px 76px}
+.page-nav-inner{padding:0 24px}
+.daimon-index{grid-template-columns:repeat(5,1fr)}
+.daimon-index a{min-height:54px}
+.card{padding:24px 26px}
+button.choice{min-height:62px; padding:13px 16px; font-size:1.05rem}
+.choices-6 button.choice{font-size:1rem; padding:13px 15px}
+button.choice>.mark{width:31px; height:31px; font-size:.9rem}
+button.judge{min-height:56px; padding:12px 38px}
+}
+
+/* ---------- tablet landscape: material beside the questions ----------
+   In landscape (iPad / Chromebook, 960px and up) each daimon becomes
+   two columns: the material (chart, dialogue, or the two tables) sits
+   in the left column and stays pinned while the sub-questions scroll
+   in the right column, so students can cross-check without scrolling
+   back. Portrait and phones keep the single-column flow. */
+@media (min-width:960px) and (orientation:landscape){
+main,.page-nav-inner{max-width:1180px}
+.page-nav{padding:6px 0}
+.daimon{display:grid; column-gap:24px; align-items:start; scroll-margin-top:80px}
+.daimon-head{grid-column:1 / -1}
+.daimon>.card{margin-bottom:16px}
+
+/* format 1: chart/table pinned left, four sub-questions right */
+#page-format1 .daimon{grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr)}
+#page-format1 .daimon>.card{grid-column:1; position:sticky; top:80px}
+#page-format1 .daimon>div[id^="format1-questions"]{grid-column:2}
+#page-format1 svg.chart>.val,#page-format1 svg.chart>.mon{font-size:20px}
+#page-format1 svg.chart>.ylab{font-size:17px}
+
+/* format 2: dialogue pinned left (compact enough to fit the
+   landscape height), table+question cards stacked right */
+#page-format2 .daimon{grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr)}
+#page-format2 .daimon>.dialogue{
+grid-column:1; grid-row:2 / span 2; position:sticky; top:80px;
+padding:20px 22px;
+}
+#page-format2 .dialogue p{font-size:.99rem; line-height:1.55; margin-bottom:7px}
+#page-format2 .daimon>.card:not(.dialogue){grid-column:2}
+
+/* format 3: the two tables pinned left, stacked so time columns keep
+   their width; statements go one-column in the narrower right column */
+#page-format3 .daimon{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
+#page-format3 .daimon>.card:nth-child(2){
+grid-column:1; grid-row:2 / span 2; position:sticky; top:80px;
+padding:20px 22px;
+}
+#page-format3 .daimon>.card:nth-child(3),
+#page-format3 .daimon>.card:nth-child(4){grid-column:2}
+#page-format3 .tables-2{gap:22px}
+#page-format3 table{font-size:.95rem; line-height:1.5}
+#page-format3 th,#page-format3 td{padding:7px 10px}
+#page-format3 .lesson-table{font-size:.95rem}
+#page-format3 .lesson-table th,#page-format3 .lesson-table td{padding:7px 8px}
+#page-format3 .choices-6{grid-template-columns:1fr; gap:8px}
+#page-format3 .choices-6 button.choice{min-height:54px; padding:10px 13px; font-size:.98rem}
+}
+@media (max-width:600px){
+.card{padding:18px 14px}
+table{font-size:.95rem}
+th,td{padding:9px 8px}
+/* five-column lesson tables: keep the time column on one line and
+   let the other columns shrink and wrap instead of overflowing */
+.lesson-table{font-size:.78rem; letter-spacing:0; table-layout:fixed}
+.lesson-table th,.lesson-table td{padding:7px 3px; overflow-wrap:anywhere}
+.lesson-table td:nth-child(3){white-space:nowrap; overflow-wrap:normal}
+.lesson-table td.num{white-space:normal}
+.lesson-table th:nth-child(1){width:27%}
+.lesson-table th:nth-child(2){width:11%}
+.lesson-table th:nth-child(3){width:42%}
+.lesson-table th:nth-child(4){width:20%}
+.lesson-table:has(th:nth-child(5)) th:nth-child(1){width:19%}
+.lesson-table:has(th:nth-child(5)) th:nth-child(2){width:10%}
+.lesson-table:has(th:nth-child(5)) th:nth-child(4){width:11%}
+.lesson-table:has(th:nth-child(5)) th:nth-child(5){width:18%}
+}
+</style>
+</head>
+<body>
+
+<nav class="page-nav" aria-label="ページ切り替え">
+<div class="page-nav-inner">
+<div class="page-nav-track">
+<a href="#cover" data-page-link="cover">表紙</a>
+<a href="#format1" data-page-link="format1">形式1</a>
+<a href="#format2" data-page-link="format2">形式2</a>
+<a href="#format3" data-page-link="format3">形式3</a>
+</div>
+</div>
+</nav>
+
+<main>
+
+<!-- ============ ページ1：表紙 ============ -->
+<div class="page" id="page-cover">
+<header class="cover">
+<p class="cover-en en">INFORMATION DATA PROCESSING</p>
+<h1>情報データ処理型</h1>
+<p class="subtitle">英語の図表・表・会話文から情報を読み取る力を鍛える問題集</p>
+</header>
+
+<nav class="front-card" aria-label="目次">
+<h2>目次</h2>
+<ul class="toc">
+<li><a href="#format1"><span class="toc-no">形式1</span><span class="toc-title">図表を見て、空所に入るものを選ぶ</span><span class="toc-count" data-count-for="page-format1"></span></a></li>
+<li><a href="#format2"><span class="toc-no">形式2</span><span class="toc-title">会話文を読んで、表の空欄に入るものを選ぶ</span><span class="toc-count" data-count-for="page-format2"></span></a></li>
+<li><a href="#format3"><span class="toc-no">形式3</span><span class="toc-title">2つの表を見て、正しい記述を2つ選ぶ</span><span class="toc-count" data-count-for="page-format3"></span></a></li>
+</ul>
+</nav>
+
+<section class="front-card exam" aria-label="愛知県高校入試・英語の形式">
+<h2>愛知県高校入試・英語の形式</h2>
+<p>試験時間40分、大問4つ、19マーク、全て選択式。問題は4つの型に分けられる。</p>
+<ul class="exam-types">
+<li><span class="type-name">単語文法力型</span><span class="marks">8マーク程</span><span class="type-desc">単語と文法の知識で解ける問題。語彙と文法の土台で決まる。</span></li>
+<li><span class="type-name">会話文型</span><span class="marks">3マーク程</span><span class="type-desc">会話の流れに合う一文を選ぶ問題。</span></li>
+<li><span class="type-name">読解型</span><span class="marks">4マーク程</span><span class="type-desc">文章の内容を読み取る問題。単語が分かっても、言い換えの罠で間違えることがある。</span></li>
+<li><span class="type-name">情報データ処理型</span><span class="marks">4マーク程</span><span class="type-desc">図表・会話文・複数の資料を照らし合わせ、条件を組み合わせて判定する問題。英語の難しさではなく、情報の処理で差がつく。</span></li>
+</ul>
+<p>このテキストは情報データ処理型の訓練用。複数の情報を統合して解く練習を、3つの形式で繰り返す。</p>
+</section>
+
+<section class="front-card about" aria-label="このテキストについて">
+<h2>このテキストについて</h2>
+<p>1つの形式をくり返し解いて、解き方に慣れていきましょう。</p>
+<p>選択肢をタップすると、すぐに○／×と根拠が表示されます。形式3だけは、正しいものを2つ選んでから「判定する」を押してください。各形式のページの最初にある大問一覧から、やりたい大問へすぐ移動できます。</p>
+</section>
+
+<p class="cover-credit">作成：宮田優歩（2026年12月14日）</p>
+</div>
+
+<!-- ============ ページ2：形式1 ============ -->
+<div class="page" id="page-format1">
+<div class="chapter-head">
+<h2>情報データ処理型　形式1</h2>
+<p class="chapter-desc">図表を見て、文の空所に入るものを選ぶ問題です。</p>
+<p class="chapter-how">まず問題文で「何を聞かれているか」をつかみ、図表の中から必要な数字や項目を探して比べましょう。</p>
+</div>
+
+<nav class="chapter-toc" aria-label="形式1 大問一覧">
+<h3>大問一覧</h3>
+<ul class="daimon-index" data-daimon-index-for="page-format1"></ul>
+</nav>
+
+<section class="daimon" id="f1-d1" aria-label="形式1 大問1">
+<div class="daimon-head">
+<h3 class="daimon-title">大問1</h3>
+<p class="format-note">次のグラフをもとに、空所に当てはまるものをア〜エから選びなさい。</p>
+</div>
+
+<div class="card">
+<p class="chart-title en">Visitors to Sakura Park in 2025</p>
+<p class="chart-unit">(people)</p>
+<svg class="chart" viewBox="0 0 760 400" role="img" aria-label="2025年の月別来場者数の棒グラフ。1月1,200人、2月1,400人、3月2,000人、4月2,600人、5月2,400人、6月1,800人、7月3,200人、8月3,600人、9月2,800人、10月2,200人、11月1,600人、12月1,000人。">
+<!-- gridlines: y = 340 - value*0.075; 0,1000,2000,3000,4000 -->
+<line class="grid" x1="60" y1="265" x2="740" y2="265"/>
+<line class="grid" x1="60" y1="190" x2="740" y2="190"/>
+<line class="grid" x1="60" y1="115" x2="740" y2="115"/>
+<line class="grid" x1="60" y1="40" x2="740" y2="40"/>
+<text class="ylab" x="50" y="345">0</text>
+<text class="ylab" x="50" y="270">1,000</text>
+<text class="ylab" x="50" y="195">2,000</text>
+<text class="ylab" x="50" y="120">3,000</text>
+<text class="ylab" x="50" y="45">4,000</text>
+<!-- bars: slot width 56.6 from x=60, bar width 36, center offset +28 -->
+<!-- Jan 1,200 h90 y250 -->
+<rect class="bar" x="70" y="250" width="36" height="90"/>
+<text class="val" x="88" y="240">1,200</text><text class="mon" x="88" y="368">Jan.</text>
+<!-- Feb 1,400 h105 y235 -->
+<rect class="bar" x="127" y="235" width="36" height="105"/>
+<text class="val" x="145" y="225">1,400</text><text class="mon" x="145" y="368">Feb.</text>
+<!-- Mar 2,000 h150 y190 -->
+<rect class="bar" x="183" y="190" width="36" height="150"/>
+<text class="val" x="201" y="180">2,000</text><text class="mon" x="201" y="368">Mar.</text>
+<!-- Apr 2,600 h195 y145 -->
+<rect class="bar" x="240" y="145" width="36" height="195"/>
+<text class="val" x="258" y="135">2,600</text><text class="mon" x="258" y="368">Apr.</text>
+<!-- May 2,400 h180 y160 -->
+<rect class="bar" x="296" y="160" width="36" height="180"/>
+<text class="val" x="314" y="150">2,400</text><text class="mon" x="314" y="368">May</text>
+<!-- Jun 1,800 h135 y205 -->
+<rect class="bar" x="353" y="205" width="36" height="135"/>
+<text class="val" x="371" y="195">1,800</text><text class="mon" x="371" y="368">June</text>
+<!-- Jul 3,200 h240 y100 -->
+<rect class="bar" x="410" y="100" width="36" height="240"/>
+<text class="val" x="428" y="90">3,200</text><text class="mon" x="428" y="368">July</text>
+<!-- Aug 3,600 h270 y70 -->
+<rect class="bar" x="466" y="70" width="36" height="270"/>
+<text class="val" x="484" y="60">3,600</text><text class="mon" x="484" y="368">Aug.</text>
+<!-- Sep 2,800 h210 y130 -->
+<rect class="bar" x="523" y="130" width="36" height="210"/>
+<text class="val" x="541" y="120">2,800</text><text class="mon" x="541" y="368">Sep.</text>
+<!-- Oct 2,200 h165 y175 -->
+<rect class="bar" x="580" y="175" width="36" height="165"/>
+<text class="val" x="598" y="165">2,200</text><text class="mon" x="598" y="368">Oct.</text>
+<!-- Nov 1,600 h120 y220 -->
+<rect class="bar" x="636" y="220" width="36" height="120"/>
+<text class="val" x="654" y="210">1,600</text><text class="mon" x="654" y="368">Nov.</text>
+<!-- Dec 1,000 h75 y265 -->
+<rect class="bar" x="693" y="265" width="36" height="75"/>
+<text class="val" x="711" y="255">1,000</text><text class="mon" x="711" y="368">Dec.</text>
+<line class="axis" x1="60" y1="340" x2="740" y2="340"/>
+</svg>
+</div>
+
+<div id="format1-questions"></div>
+</section>
+
+<section class="daimon" id="f1-d2" aria-label="形式1 大問2">
+<div class="daimon-head">
+<h3 class="daimon-title">大問2</h3>
+<p class="format-note">次の表をもとに、空所に当てはまるものをア〜エから選びなさい。</p>
+</div>
+
+<div class="card">
+<table>
+<caption class="en">Students in School Clubs</caption>
+<tr><th>Club</th><th class="num">2024</th><th class="num">2025</th></tr>
+<tr><td>Soccer</td><td class="num">32</td><td class="num">40</td></tr>
+<tr><td>Basketball</td><td class="num">36</td><td class="num">33</td></tr>
+<tr><td>Brass Band</td><td class="num">30</td><td class="num">36</td></tr>
+<tr><td>Art</td><td class="num">24</td><td class="num">20</td></tr>
+<tr><td>Science</td><td class="num">14</td><td class="num">19</td></tr>
+<tr><td>English</td><td class="num">16</td><td class="num">23</td></tr>
+</table>
+</div>
+
+<div id="format1-questions-2"></div>
+</section>
+
+<section class="daimon" id="f1-d3" aria-label="形式1 大問3">
+<div class="daimon-head">
+<h3 class="daimon-title">大問3</h3>
+<p class="format-note">次の表をもとに、空所に当てはまるものをア〜エから選びなさい。</p>
+</div>
+
+<div class="card">
+<table>
+<caption class="en">Number of Books Students Read</caption>
+<tr><th>Class</th><th class="num">Sep.</th><th class="num">Oct.</th><th class="num">Nov.</th><th class="num">Dec.</th></tr>
+<tr><td>2-A</td><td class="num">48</td><td class="num">62</td><td class="num">54</td><td class="num">66</td></tr>
+<tr><td>2-B</td><td class="num">36</td><td class="num">50</td><td class="num">63</td><td class="num">57</td></tr>
+<tr><td>2-C</td><td class="num">52</td><td class="num">45</td><td class="num">41</td><td class="num">47</td></tr>
+<tr><td>2-D</td><td class="num">44</td><td class="num">49</td><td class="num">49</td><td class="num">55</td></tr>
+</table>
+</div>
+
+<div id="format1-questions-3"></div>
+</section>
+
+<section class="daimon" id="f1-d4" aria-label="形式1 大問4">
+<div class="daimon-head">
+<h3 class="daimon-title">大問4</h3>
+<p class="format-note">次の表をもとに、空所に当てはまるものをア〜エから選びなさい。</p>
+</div>
+
+<div class="card">
+<table>
+<caption class="en">How Students Come to School (%)</caption>
+<tr><th>Way</th><th class="num">2023</th><th class="num">2025</th></tr>
+<tr><td>Walk</td><td class="num">38</td><td class="num">34</td></tr>
+<tr><td>Bicycle</td><td class="num">27</td><td class="num">31</td></tr>
+<tr><td>Bus</td><td class="num">21</td><td class="num">19</td></tr>
+<tr><td>Train</td><td class="num">14</td><td class="num">16</td></tr>
+</table>
+</div>
+
+<div id="format1-questions-4"></div>
+</section>
+
+<section class="daimon" id="f1-d5" aria-label="形式1 大問5">
+<div class="daimon-head">
+<h3 class="daimon-title">大問5</h3>
+<p class="format-note">次の表をもとに、空所に当てはまるものをア〜エから選びなさい。</p>
+</div>
+
+<div class="card">
+<table>
+<caption class="en">Average Temperatures (°C)</caption>
+<tr><th>City</th><th class="num">Jan.</th><th class="num">Apr.</th><th class="num">Aug.</th><th class="num">Nov.</th></tr>
+<tr><td>Sapporo</td><td class="num">-3</td><td class="num">8</td><td class="num">22</td><td class="num">4</td></tr>
+<tr><td>Sendai</td><td class="num">2</td><td class="num">12</td><td class="num">25</td><td class="num">9</td></tr>
+<tr><td>Nagoya</td><td class="num">4</td><td class="num">15</td><td class="num">27</td><td class="num">12</td></tr>
+<tr><td>Fukuoka</td><td class="num">6</td><td class="num">16</td><td class="num">28</td><td class="num">14</td></tr>
+</table>
+</div>
+
+<div id="format1-questions-5"></div>
+</section>
+
+<section class="daimon" id="f1-d6" aria-label="形式1 大問6">
+<div class="daimon-head">
+<h3 class="daimon-title">大問6</h3>
+<p class="format-note">次のグラフをもとに、空所に当てはまるものをア〜エから選びなさい。</p>
+</div>
+
+<div class="card">
+<p class="chart-title en">Cans Collected by Each Class</p>
+<p class="chart-unit">(cans)</p>
+<svg class="chart" viewBox="0 0 760 400" role="img" aria-label="クラス別に集めた缶の数の棒グラフ。2年A組85個、2年B組120個、2年C組95個、2年D組140個、2年E組110個、2年F組75個。">
+<!-- gridlines: y = 340 - value*2; 0,50,100,150 -->
+<line class="grid" x1="60" y1="240" x2="720" y2="240"/>
+<line class="grid" x1="60" y1="140" x2="720" y2="140"/>
+<line class="grid" x1="60" y1="40" x2="720" y2="40"/>
+<text class="ylab" x="50" y="345">0</text>
+<text class="ylab" x="50" y="245">50</text>
+<text class="ylab" x="50" y="145">100</text>
+<text class="ylab" x="50" y="45">150</text>
+<!-- 2-A 85 h170 y170 -->
+<rect class="bar" x="105" y="170" width="70" height="170"/>
+<text class="val" x="140" y="160">85</text><text class="mon" x="140" y="368">2-A</text>
+<!-- 2-B 120 h240 y100 -->
+<rect class="bar" x="205" y="100" width="70" height="240"/>
+<text class="val" x="240" y="90">120</text><text class="mon" x="240" y="368">2-B</text>
+<!-- 2-C 95 h190 y150 -->
+<rect class="bar" x="305" y="150" width="70" height="190"/>
+<text class="val" x="340" y="140">95</text><text class="mon" x="340" y="368">2-C</text>
+<!-- 2-D 140 h280 y60 -->
+<rect class="bar" x="405" y="60" width="70" height="280"/>
+<text class="val" x="440" y="50">140</text><text class="mon" x="440" y="368">2-D</text>
+<!-- 2-E 110 h220 y120 -->
+<rect class="bar" x="505" y="120" width="70" height="220"/>
+<text class="val" x="540" y="110">110</text><text class="mon" x="540" y="368">2-E</text>
+<!-- 2-F 75 h150 y190 -->
+<rect class="bar" x="605" y="190" width="70" height="150"/>
+<text class="val" x="640" y="180">75</text><text class="mon" x="640" y="368">2-F</text>
+<line class="axis" x1="60" y1="340" x2="720" y2="340"/>
+</svg>
+</div>
+
+<div id="format1-questions-6"></div>
+</section>
+
+<section class="daimon" id="f1-d7" aria-label="形式1 大問7">
+<div class="daimon-head">
+<h3 class="daimon-title">大問7</h3>
+<p class="format-note">次の表をもとに、空所に当てはまるものをア〜エから選びなさい。</p>
+</div>
+
+<div class="card">
+<table>
+<caption class="en">Points at the Sports Day</caption>
+<tr><th>Team</th><th class="num">Relay</th><th class="num">Tug of War <small>（綱引き）</small></th><th class="num">Ball Toss</th><th class="num">Dance</th></tr>
+<tr><td>Red</td><td class="num">30</td><td class="num">20</td><td class="num">25</td><td class="num">15</td></tr>
+<tr><td>Blue</td><td class="num">25</td><td class="num">30</td><td class="num">20</td><td class="num">25</td></tr>
+<tr><td>Green</td><td class="num">20</td><td class="num">25</td><td class="num">30</td><td class="num">10</td></tr>
+<tr><td>Yellow</td><td class="num">15</td><td class="num">15</td><td class="num">15</td><td class="num">30</td></tr>
+</table>
+</div>
+
+<div id="format1-questions-7"></div>
+</section>
+
+<section class="daimon" id="f1-d8" aria-label="形式1 大問8">
+<div class="daimon-head">
+<h3 class="daimon-title">大問8</h3>
+<p class="format-note">次の表をもとに、空所に当てはまるものをア〜エから選びなさい。</p>
+</div>
+
+<div class="card">
+<table>
+<caption class="en">Visitors to the School Festival (people)</caption>
+<tr><th></th><th class="num">Morning</th><th class="num">Afternoon</th></tr>
+<tr><td>Saturday</td><td class="num">420</td><td class="num">350</td></tr>
+<tr><td>Sunday</td><td class="num">380</td><td class="num">290</td></tr>
+</table>
+</div>
+
+<div id="format1-questions-8"></div>
+</section>
+
+<section class="daimon" id="f1-d9" aria-label="形式1 大問9">
+<div class="daimon-head">
+<h3 class="daimon-title">大問9</h3>
+<p class="format-note">次の表をもとに、空所に当てはまるものをア〜エから選びなさい。</p>
+</div>
+
+<div class="card">
+<table>
+<caption class="en">Times in the 50-Meter Race (seconds)</caption>
+<tr><th>Swimmer</th><th class="num">May</th><th class="num">July</th><th class="num">September</th></tr>
+<tr><td>Riko</td><td class="num">42</td><td class="num">39</td><td class="num">37</td></tr>
+<tr><td>Haru</td><td class="num">45</td><td class="num">41</td><td class="num">42</td></tr>
+<tr><td>Saki</td><td class="num">40</td><td class="num">38</td><td class="num">39</td></tr>
+<tr><td>Toma</td><td class="num">47</td><td class="num">43</td><td class="num">38</td></tr>
+<tr><td>Yuna</td><td class="num">44</td><td class="num">42</td><td class="num">41</td></tr>
+</table>
+</div>
+
+<div id="format1-questions-9"></div>
+</section>
+
+<section class="daimon" id="f1-d10" aria-label="形式1 大問10">
+<div class="daimon-head">
+<h3 class="daimon-title">大問10</h3>
+<p class="format-note">次の表をもとに、空所に当てはまるものをア〜エから選びなさい。</p>
+</div>
+
+<div class="card">
+<table>
+<caption class="en">Favorite Fruits (%)</caption>
+<tr><th>Fruit</th><th class="num">Boys</th><th class="num">Girls</th></tr>
+<tr><td>Apples</td><td class="num">17</td><td class="num">24</td></tr>
+<tr><td>Bananas</td><td class="num">23</td><td class="num">16</td></tr>
+<tr><td>Oranges</td><td class="num">14</td><td class="num">19</td></tr>
+<tr><td>Grapes</td><td class="num">27</td><td class="num">29</td></tr>
+<tr><td>Peaches</td><td class="num">19</td><td class="num">12</td></tr>
+</table>
+</div>
+
+<div id="format1-questions-10"></div>
+</section>
+
+<div class="page-links">
+<a href="#cover">← 表紙・目次へ</a>
+<span class="spacer"></span>
+<a href="#format2">形式2へ →</a>
+</div>
+</div>
+
+<!-- ============ ページ3：形式2 ============ -->
+<div class="page" id="page-format2">
+<div class="chapter-head">
+<h2>情報データ処理型　形式2</h2>
+<p class="chapter-desc">会話文を読んで、表の空欄【X】と【Y】に入るものを選ぶ問題です。</p>
+<p class="chapter-how">答えは会話文にそのまま書かれていません。表の項目を先に見て、会話文の離れた場所にある時刻・人数・金額などを組み合わせて求めましょう。</p>
+</div>
+
+<nav class="chapter-toc" aria-label="形式2 大問一覧">
+<h3>大問一覧</h3>
+<ul class="daimon-index" data-daimon-index-for="page-format2"></ul>
+</nav>
+
+<section class="daimon" id="f2-d1" aria-label="形式2 大問1">
+<div class="daimon-head">
+<h3 class="daimon-title">大問1</h3>
+<p class="format-note">次の会話文をもとに、表の【X】と【Y】に入るものをア〜エから選びなさい。</p>
+</div>
+
+<div class="card dialogue en">
+<p><span class="who">Aya:</span>Ken, let's plan the English Club picnic.</p>
+<p><span class="who">Ken:</span>Good idea. How about Sunday, May 18?</p>
+<p><span class="who">Aya:</span>Ms. Sato can't come on Sunday, so let's do it on Saturday, May 17.</p>
+<p><span class="who">Ken:</span>Sounds good. Where shall we meet?</p>
+<p><span class="who">Aya:</span>At Sakura Station. Our bus leaves at 9:45.</p>
+<p><span class="who">Ken:</span>How long does it take to get to Riverside Park?</p>
+<p><span class="who">Aya:</span>The bus ride is twenty-five minutes, and then we walk for ten minutes.</p>
+<p><span class="who">Ken:</span>OK. How many people are coming?</p>
+<p><span class="who">Aya:</span>Twelve students and two teachers.</p>
+<p><span class="who">Ken:</span>What should we buy for everyone?</p>
+<p><span class="who">Aya:</span>Juice and snacks. Juice is 150 yen for each person, and snacks are 200 yen for each person.</p>
+<p><span class="who">Ken:</span>And how much is the bus?</p>
+<p><span class="who">Aya:</span>400 yen for each person. That's for the round trip.</p>
+<p><span class="who">Ken:</span>Does the club pay for the teachers, too?</p>
+<p><span class="who">Aya:</span>Yes, it pays for everyone. It has 12,000 yen for the picnic.</p>
+<p><span class="who">Ken:</span>Great. What should everyone bring?</p>
+<p><span class="who">Aya:</span>Lunch, a water bottle, and a towel. We'll eat lunch at the park.</p>
+<p><span class="who">Ken:</span>Perfect. I'll tell everyone tomorrow.</p>
+</div>
+
+<div class="card">
+<h3>表1：ピクニックの計画</h3>
+<table>
+<caption class="en">English Club Picnic</caption>
+<tr><th style="width:38%">Day</th><td>Saturday, May 17</td></tr>
+<tr><th>Meeting place</th><td>Sakura Station</td></tr>
+<tr><th>Place</th><td>Riverside Park</td></tr>
+<tr><th>Arrival time at the park</th><td class="xcell">【X】</td></tr>
+<tr><th>People</th><td>14 (12 students and 2 teachers)</td></tr>
+<tr><th>Bring</th><td>lunch, a water bottle, and a towel</td></tr>
+</table>
+<div id="f2-d1-q1"></div>
+</div>
+
+<div class="card">
+<h3>表2：お金（計算）</h3>
+<table>
+<caption class="en">Money for the Picnic</caption>
+<tr><th>Item</th><th class="num">Price for one person</th></tr>
+<tr><td>Bus (round trip)</td><td class="num">400 yen</td></tr>
+<tr><td>Juice</td><td class="num">150 yen</td></tr>
+<tr><td>Snacks</td><td class="num">200 yen</td></tr>
+<tr><th>Money left</th><td class="xcell">【Y】</td></tr>
+</table>
+<div id="f2-d1-q2"></div>
+</div>
+</section>
+
+<section class="daimon" id="f2-d2" aria-label="形式2 大問2">
+<div class="daimon-head">
+<h3 class="daimon-title">大問2</h3>
+<p class="format-note">次の会話文をもとに、表の【X】と【Y】に入るものをア〜エから選びなさい。</p>
+</div>
+
+<div class="card dialogue en">
+<p><span class="who">Mina:</span>Ryo, let's go to the space exhibition at the City Museum.</p>
+<p><span class="who">Ryo:</span>Sounds fun. When can we see it?</p>
+<p><span class="who">Mina:</span>From Friday, June 6 to Sunday, June 15.</p>
+<p><span class="who">Ryo:</span>We have school on weekdays. How about Saturday or Sunday?</p>
+<p><span class="who">Mina:</span>Good idea, but I have a piano lesson every Saturday.</p>
+<p><span class="who">Ryo:</span>Then Sunday. I have a soccer game on Sunday, June 8, though.</p>
+<p><span class="who">Mina:</span>OK, then the Sunday after that works for both of us. Let's meet at the museum at ten in the morning.</p>
+<p><span class="who">Ryo:</span>Great. How much is a ticket?</p>
+<p><span class="who">Mina:</span>800 yen, but students can buy tickets for half price.</p>
+<p><span class="who">Ryo:</span>Good. The train is 320 yen one way.</p>
+<p><span class="who">Mina:</span>Let's take the train and have lunch at the museum cafe. A lunch set there is 900 yen.</p>
+<p><span class="who">Ryo:</span>Sounds good. I'll bring 2,500 yen. That will be enough, right?</p>
+<p><span class="who">Mina:</span>Yes. See you there!</p>
+</div>
+
+<div class="card">
+<h3>表1：お金（1人分）</h3>
+<table>
+<caption class="en">Money for One Person</caption>
+<tr><th>Item</th><th class="num">Price</th></tr>
+<tr><td>Ticket</td><td class="num">800 yen (half price for students)</td></tr>
+<tr><td>Train (one way)</td><td class="num">320 yen</td></tr>
+<tr><td>Lunch</td><td class="num">900 yen</td></tr>
+<tr><th>Money left</th><td class="xcell">【X】</td></tr>
+</table>
+<div id="f2-d2-q1"></div>
+</div>
+
+<div class="card">
+<h3>表2：展示会の計画</h3>
+<table>
+<caption class="en">Space Exhibition</caption>
+<tr><th style="width:38%">Place</th><td>City Museum</td></tr>
+<tr><th>Exhibition</th><td>June 6 – June 15</td></tr>
+<tr><th>Day</th><td class="xcell">【Y】</td></tr>
+<tr><th>Meeting</th><td>10:00 a.m. at the museum</td></tr>
+</table>
+<div id="f2-d2-q2"></div>
+</div>
+</section>
+
+<section class="daimon" id="f2-d3" aria-label="形式2 大問3">
+<div class="daimon-head">
+<h3 class="daimon-title">大問3</h3>
+<p class="format-note">次の会話文をもとに、表の【X】と【Y】に入るものをア〜エから選びなさい。</p>
+</div>
+
+<div class="card dialogue en">
+<p><span class="who">Hina:</span>Sora, let's plan Saturday's river cleanup.</p>
+<p><span class="who">Sora:</span>Good idea. How many students are coming?</p>
+<p><span class="who">Hina:</span>Thirty students from our class.</p>
+<p><span class="who">Sora:</span>Mr. Tanaka and Ms. Lee will come too, right?</p>
+<p><span class="who">Hina:</span>Yes, that's right. Each group will have five students and one teacher.</p>
+<p><span class="who">Sora:</span>Then we need more teachers. I'll ask other teachers tomorrow.</p>
+<p><span class="who">Hina:</span>Thanks. We start cleaning at nine.</p>
+<p><span class="who">Sora:</span>Let's clean for fifty minutes first.</p>
+<p><span class="who">Hina:</span>I agree. Then let's take a ten-minute break.</p>
+<p><span class="who">Sora:</span>After the break, we can clean for forty more minutes.</p>
+<p><span class="who">Hina:</span>Perfect. Everyone should bring gloves and a water bottle.</p>
+<p><span class="who">Sora:</span>OK, I'll tell the class today.</p>
+</div>
+
+<div class="card">
+<h3>表1：グループ分け</h3>
+<table>
+<caption class="en">River Cleanup Groups</caption>
+<tr><th style="width:38%">Day</th><td>Saturday</td></tr>
+<tr><th>Students</th><td>30</td></tr>
+<tr><th>Students in each group</th><td>5</td></tr>
+<tr><th>More teachers needed</th><td class="xcell">【X】</td></tr>
+</table>
+<div id="f2-d3-q1"></div>
+</div>
+
+<div class="card">
+<h3>表2：当日の予定</h3>
+<table>
+<caption class="en">Schedule for the Cleanup</caption>
+<tr><th style="width:38%">Start</th><td>9:00 a.m.</td></tr>
+<tr><th>Break</th><td>10 minutes</td></tr>
+<tr><th>Finish</th><td class="xcell">【Y】</td></tr>
+<tr><th>Bring</th><td>gloves and a water bottle</td></tr>
+</table>
+<div id="f2-d3-q2"></div>
+</div>
+</section>
+
+<section class="daimon" id="f2-d4" aria-label="形式2 大問4">
+<div class="daimon-head">
+<h3 class="daimon-title">大問4</h3>
+<p class="format-note">次の会話文をもとに、表の【X】と【Y】に入るものをア〜エから選びなさい。</p>
+</div>
+
+<div class="card dialogue en">
+<p><span class="who">Aoi:</span>Ren, let's get ready for the music club concert.</p>
+<p><span class="who">Ren:</span>Sure. How many chairs do we need for the audience?</p>
+<p><span class="who">Aoi:</span>Twenty-eight families will come, and two people from each family will watch.</p>
+<p><span class="who">Ren:</span>That's a lot. Will four teachers watch, too?</p>
+<p><span class="who">Aoi:</span>Yes. I think everyone will enjoy it.</p>
+<p><span class="who">Ren:</span>Good. There are already forty-five chairs in the hall, right?</p>
+<p><span class="who">Aoi:</span>Right. We'll bring the rest from the classroom.</p>
+<p><span class="who">Ren:</span>OK. The concert starts at two, doesn't it?</p>
+<p><span class="who">Aoi:</span>Yes. The first part is forty minutes.</p>
+<p><span class="who">Ren:</span>Then we have a fifteen-minute break.</p>
+<p><span class="who">Aoi:</span>That's right. The second part is thirty-five minutes.</p>
+<p><span class="who">Ren:</span>Perfect. I'll tell the club members.</p>
+</div>
+
+<div class="card">
+<h3>表1：いすの準備</h3>
+<table>
+<caption class="en">Chairs for the Concert</caption>
+<tr><th style="width:38%">Chairs in the hall</th><td>45</td></tr>
+<tr><th>More chairs to bring</th><td class="xcell">【X】</td></tr>
+</table>
+<div id="f2-d4-q1"></div>
+</div>
+
+<div class="card">
+<h3>表2：コンサートの予定</h3>
+<table>
+<caption class="en">Concert Schedule</caption>
+<tr><th style="width:38%">Start</th><td>2:00 p.m.</td></tr>
+<tr><th>Break</th><td>15 minutes</td></tr>
+<tr><th>Finish</th><td class="xcell">【Y】</td></tr>
+</table>
+<div id="f2-d4-q2"></div>
+</div>
+</section>
+
+<section class="daimon" id="f2-d5" aria-label="形式2 大問5">
+<div class="daimon-head">
+<h3 class="daimon-title">大問5</h3>
+<p class="format-note">次の会話文をもとに、表の【X】と【Y】に入るものをア〜エから選びなさい。</p>
+</div>
+
+<div class="card dialogue en">
+<p><span class="who">Mei:</span>Taku, let's make our class newspaper.</p>
+<p><span class="who">Taku:</span>Good idea. How many copies do we need?</p>
+<p><span class="who">Mei:</span>We'll give one to every student in three classes.</p>
+<p><span class="who">Taku:</span>Each class has thirty-two students, right?</p>
+<p><span class="who">Mei:</span>Right. We also need six copies for teachers.</p>
+<p><span class="who">Taku:</span>OK. When do we start?</p>
+<p><span class="who">Mei:</span>On Monday, June 2. First, we'll interview students for two days.</p>
+<p><span class="who">Taku:</span>Then we'll write the articles for two days.</p>
+<p><span class="who">Mei:</span>Yes, and we'll print the newspaper on Friday.</p>
+<p><span class="who">Taku:</span>Great. We can't give it to students on the weekend, so let's do that on Monday.</p>
+<p><span class="who">Mei:</span>Perfect. I'll ask our teacher tomorrow.</p>
+</div>
+
+<div class="card">
+<h3>表1：新聞の部数</h3>
+<table>
+<caption class="en">Copies of the Newspaper</caption>
+<tr><th style="width:38%">Classes</th><td>3</td></tr>
+<tr><th>Copies for teachers</th><td>6</td></tr>
+<tr><th>Copies in total</th><td class="xcell">【X】</td></tr>
+</table>
+<div id="f2-d5-q1"></div>
+</div>
+
+<div class="card">
+<h3>表2：新聞作りの予定</h3>
+<table>
+<caption class="en">Newspaper Schedule</caption>
+<tr><th style="width:38%">Start</th><td>Monday, June 2</td></tr>
+<tr><th>Print</th><td>Friday</td></tr>
+<tr><th>Give to students</th><td class="xcell">【Y】</td></tr>
+</table>
+<div id="f2-d5-q2"></div>
+</div>
+</section>
+
+<section class="daimon" id="f2-d6" aria-label="形式2 大問6">
+<div class="daimon-head">
+<h3 class="daimon-title">大問6</h3>
+<p class="format-note">次の会話文をもとに、表の【X】と【Y】に入るものをア〜エから選びなさい。</p>
+</div>
+
+<div class="card dialogue en">
+<p><span class="who">Hana:</span>Kai, let's plant flowers in the school garden.</p>
+<p><span class="who">Kai:</span>Sounds good. How many flower beds are there?</p>
+<p><span class="who">Hana:</span>Four. We'll plant twelve flowers in each bed.</p>
+<p><span class="who">Kai:</span>Do we have enough young plants?</p>
+<p><span class="who">Hana:</span>We have thirty now, so we need to buy more.</p>
+<p><span class="who">Kai:</span>OK, I'll go to the flower shop with you.</p>
+<p><span class="who">Hana:</span>Thanks. After planting, we must water the flowers every day.</p>
+<p><span class="who">Kai:</span>For how long?</p>
+<p><span class="who">Hana:</span>For ten days, starting on Wednesday, May 14.</p>
+<p><span class="who">Kai:</span>Then the last day is... I'll check the calendar.</p>
+<p><span class="who">Hana:</span>Please do. Let's start after school today.</p>
+</div>
+
+<div class="card">
+<h3>表1：花の苗</h3>
+<table>
+<caption class="en">Young Plants for the Garden</caption>
+<tr><th style="width:38%">Flower beds</th><td>4</td></tr>
+<tr><th>Young plants we have</th><td>30</td></tr>
+<tr><th>More young plants to buy</th><td class="xcell">【X】</td></tr>
+</table>
+<div id="f2-d6-q1"></div>
+</div>
+
+<div class="card">
+<h3>表2：水やりの予定</h3>
+<table>
+<caption class="en">Watering Schedule</caption>
+<tr><th style="width:38%">First day</th><td>Wednesday, May 14</td></tr>
+<tr><th>Last day</th><td class="xcell">【Y】</td></tr>
+</table>
+<div id="f2-d6-q2"></div>
+</div>
+</section>
+
+<section class="daimon" id="f2-d7" aria-label="形式2 大問7">
+<div class="daimon-head">
+<h3 class="daimon-title">大問7</h3>
+<p class="format-note">次の会話文をもとに、表の【X】と【Y】に入るものをア〜エから選びなさい。</p>
+</div>
+
+<div class="card dialogue en">
+<p><span class="who">Yui:</span>Sho, let's have a surprise party for Ms. Mori.</p>
+<p><span class="who">Sho:</span>Great idea. How much money do we have?</p>
+<p><span class="who">Yui:</span>Thirty students each gave two hundred yen.</p>
+<p><span class="who">Sho:</span>That's enough for a cake and flowers, right?</p>
+<p><span class="who">Yui:</span>I think so. The cake is three thousand five hundred yen.</p>
+<p><span class="who">Sho:</span>And the flowers are one thousand eight hundred yen.</p>
+<p><span class="who">Yui:</span>Yes. We'll have some money left.</p>
+<p><span class="who">Sho:</span>Good. When does the party start?</p>
+<p><span class="who">Yui:</span>School finishes at three thirty. We need forty-five minutes to get ready.</p>
+<p><span class="who">Sho:</span>Then Ms. Mori will come ten minutes after that.</p>
+<p><span class="who">Yui:</span>Exactly. It will be a nice surprise.</p>
+</div>
+
+<div class="card">
+<h3>表1：パーティーのお金</h3>
+<table>
+<caption class="en">Money for the Party</caption>
+<tr><th>Cake</th><td class="num">3,500 yen</td></tr>
+<tr><th>Flowers</th><td class="num">1,800 yen</td></tr>
+<tr><th>Money left</th><td class="xcell">【X】</td></tr>
+</table>
+<div id="f2-d7-q1"></div>
+</div>
+
+<div class="card">
+<h3>表2：当日の予定</h3>
+<table>
+<caption class="en">Schedule for the Party</caption>
+<tr><th style="width:38%">School finishes</th><td>3:30 p.m.</td></tr>
+<tr><th>Party starts</th><td class="xcell">【Y】</td></tr>
+</table>
+<div id="f2-d7-q2"></div>
+</div>
+</section>
+
+<section class="daimon" id="f2-d8" aria-label="形式2 大問8">
+<div class="daimon-head">
+<h3 class="daimon-title">大問8</h3>
+<p class="format-note">次の会話文をもとに、表の【X】と【Y】に入るものをア〜エから選びなさい。</p>
+</div>
+
+<div class="card dialogue en">
+<p><span class="who">Nana:</span>Leo, let's plan Reading Week.</p>
+<p><span class="who">Leo:</span>Sure. How many books do we need?</p>
+<p><span class="who">Nana:</span>Twenty-eight students will each read three books. We need one set for each student at the same time.</p>
+<p><span class="who">Leo:</span>That's a lot of books. How many does our school library have?</p>
+<p><span class="who">Nana:</span>Fifty. We'll borrow the rest from the city library.</p>
+<p><span class="who">Leo:</span>OK. I also want to make bookmarks for everyone.</p>
+<p><span class="who">Nana:</span>Nice idea. We need them for the twenty-eight students and four teachers.</p>
+<p><span class="who">Leo:</span>One sheet of paper makes four bookmarks.</p>
+<p><span class="who">Nana:</span>Perfect. Let's buy the paper tomorrow.</p>
+</div>
+
+<div class="card">
+<h3>表1：読書週間の本</h3>
+<table>
+<caption class="en">Books for Reading Week</caption>
+<tr><th style="width:38%">Books in the school library</th><td>50</td></tr>
+<tr><th>Books to borrow</th><td class="xcell">【X】</td></tr>
+</table>
+<div id="f2-d8-q1"></div>
+</div>
+
+<div class="card">
+<h3>表2：しおり作り</h3>
+<table>
+<caption class="en">Making Bookmarks</caption>
+<tr><th style="width:38%">Students</th><td>28</td></tr>
+<tr><th>Sheets of paper needed</th><td class="xcell">【Y】</td></tr>
+</table>
+<div id="f2-d8-q2"></div>
+</div>
+</section>
+
+<section class="daimon" id="f2-d9" aria-label="形式2 大問9">
+<div class="daimon-head">
+<h3 class="daimon-title">大問9</h3>
+<p class="format-note">次の会話文をもとに、表の【X】と【Y】に入るものをア〜エから選びなさい。</p>
+</div>
+
+<div class="card dialogue en">
+<p><span class="who">Kaito:</span>Rina, let's plan Saturday's soccer tournament on the school ground.</p>
+<p><span class="who">Rina:</span>Sure. How many teams will play?</p>
+<p><span class="who">Kaito:</span>Eight teams. In the first round, each team will play one game.</p>
+<p><span class="who">Rina:</span>Then the winning teams will play again, right?</p>
+<p><span class="who">Kaito:</span>Right. Four teams will go to the second round, and each team will play one game there, too.</p>
+<p><span class="who">Rina:</span>And after that?</p>
+<p><span class="who">Kaito:</span>The two winning teams will play the final game. The losing teams will not play again. If a game is a draw, penalty kicks decide the winner.</p>
+<p><span class="who">Rina:</span>That sounds exciting. How many students are on each team?</p>
+<p><span class="who">Kaito:</span>It's nine against nine, so nine students from each team play on the field.</p>
+<p><span class="who">Rina:</span>Are there other students on each team?</p>
+<p><span class="who">Kaito:</span>Yes. Three more students are on each team, and they can play later.</p>
+<p><span class="who">Rina:</span>Good. Then many students can enjoy the day.</p>
+<p><span class="who">Kaito:</span>Exactly. I'll tell the teachers tomorrow.</p>
+</div>
+
+<div class="card">
+<h3>表1：試合数</h3>
+<table>
+<caption class="en">Soccer Tournament</caption>
+<tr><th style="width:38%">Day</th><td>Saturday</td></tr>
+<tr><th>Place</th><td>School ground</td></tr>
+<tr><th>Matches in total</th><td class="xcell">【X】</td></tr>
+</table>
+<div id="f2-d9-q1"></div>
+</div>
+
+<div class="card">
+<h3>表2：選手の人数</h3>
+<table>
+<caption class="en">Students in the Teams</caption>
+<tr><th style="width:38%">Teams</th><td>8</td></tr>
+<tr><th>Students in total</th><td class="xcell">【Y】</td></tr>
+</table>
+<div id="f2-d9-q2"></div>
+</div>
+</section>
+
+<section class="daimon" id="f2-d10" aria-label="形式2 大問10">
+<div class="daimon-head">
+<h3 class="daimon-title">大問10</h3>
+<p class="format-note">次の会話文をもとに、表の【X】と【Y】に入るものをア〜エから選びなさい。</p>
+</div>
+
+<div class="card dialogue en">
+<p><span class="who">Sota:</span>Aki, let's plan the art exhibition in the gym.</p>
+<p><span class="who">Aki:</span>Good idea. How many classes will show pictures?</p>
+<p><span class="who">Sota:</span>Five classes. Each class will show eighteen pictures.</p>
+<p><span class="who">Aki:</span>That's a lot. How many pictures can we put on one board?</p>
+<p><span class="who">Sota:</span>Twelve pictures, and we can put pictures from different classes on the same board. We have no boards in the gym, so we need to borrow boards from other classrooms.</p>
+<p><span class="who">Aki:</span>OK. When do we start getting ready?</p>
+<p><span class="who">Sota:</span>On Monday, October 6.</p>
+<p><span class="who">Aki:</span>When will we finish?</p>
+<p><span class="who">Sota:</span>We'll finish getting ready eight days after we start.</p>
+<p><span class="who">Aki:</span>And the exhibition opens on the next day, right?</p>
+<p><span class="who">Sota:</span>Exactly. I'll ask our teacher about the boards.</p>
+</div>
+
+<div class="card">
+<h3>表1：ボードの数</h3>
+<table>
+<caption class="en">Boards for the Exhibition</caption>
+<tr><th style="width:38%">Pictures on one board</th><td>12</td></tr>
+<tr><th>Boards needed</th><td class="xcell">【X】</td></tr>
+</table>
+<div id="f2-d10-q1"></div>
+</div>
+
+<div class="card">
+<h3>表2：展示会の予定</h3>
+<table>
+<caption class="en">Art Exhibition</caption>
+<tr><th style="width:38%">Place</th><td>School gym</td></tr>
+<tr><th>Exhibition opens</th><td class="xcell">【Y】</td></tr>
+</table>
+<div id="f2-d10-q2"></div>
+</div>
+</section>
+
+<div class="page-links">
+<a href="#format1">← 形式1へ</a>
+<a href="#cover">表紙・目次へ</a>
+<a href="#format3">形式3へ →</a>
+</div>
+</div>
+
+<!-- ============ ページ4：形式3 ============ -->
+<div class="page" id="page-format3">
+<div class="chapter-head">
+<h2>情報データ処理型　形式3</h2>
+<p class="chapter-desc">2つの表を見て、正しい記述を2つ選ぶ問題です。</p>
+<p class="chapter-how">記述を1つずつ、2つの表の両方と照らし合わせて確かめましょう。片方の表だけで決めつけると、間違えやすくなります。</p>
+</div>
+
+<nav class="chapter-toc" aria-label="形式3 大問一覧">
+<h3>大問一覧</h3>
+<ul class="daimon-index" data-daimon-index-for="page-format3"></ul>
+</nav>
+
+<section class="daimon" id="f3-d1" aria-label="形式3 大問1">
+<div class="daimon-head">
+<h3 class="daimon-title">大問1</h3>
+<p class="format-note">次の2つの表をもとに、ア〜カから正しいものを2つ選びなさい。</p>
+</div>
+
+<div class="card">
+<div class="tables-2">
+<table>
+<caption class="en">Midori Sports Center（施設表）</caption>
+<tr><th colspan="2">Opening Hours</th></tr>
+<tr><td>Monday</td><td>Closed</td></tr>
+<tr><td>Tuesday – Friday</td><td>9:00 a.m. – 9:00 p.m.</td></tr>
+<tr><td>Saturday</td><td>9:00 a.m. – 6:00 p.m.</td></tr>
+<tr><td>Sunday</td><td>9:00 a.m. – 5:00 p.m.</td></tr>
+<tr><th colspan="2">Admission</th></tr>
+<tr><td>Adults</td><td class="num">500 yen</td></tr>
+<tr><td>Junior high school students</td><td class="num">300 yen</td></tr>
+<tr><td>Elementary school students</td><td class="num">200 yen</td></tr>
+<tr><td colspan="2">Elementary school students must leave by 6:00 p.m.</td></tr>
+</table>
+<table class="lesson-table">
+<caption class="en">Lessons at the Center（レッスン表）</caption>
+<tr><th>Lesson</th><th>Day</th><th>Time</th><th class="num">Fee</th><th>For</th></tr>
+<tr><td>Swimming</td><td>Wed.</td><td>4:00 – 5:00 p.m.</td><td class="num">1,000 yen</td><td>Elementary</td></tr>
+<tr><td>Dance</td><td>Fri.</td><td>6:30 – 7:30 p.m.</td><td class="num">1,200 yen</td><td>Junior high</td></tr>
+<tr><td>Yoga</td><td>Sat.</td><td>10:00 – 11:00 a.m.</td><td class="num">800 yen</td><td>Adults</td></tr>
+<tr><td>Soccer</td><td>Sun.</td><td>3:00 – 5:00 p.m.</td><td class="num">1,500 yen</td><td>Junior high</td></tr>
+<tr><td>Tennis</td><td>Thu.</td><td>7:00 – 8:30 p.m.</td><td class="num">1,300 yen</td><td>Adults</td></tr>
+<tr><td>Badminton</td><td>Sat.</td><td>4:00 – 5:30 p.m.</td><td class="num">900 yen</td><td>Elementary &amp; junior high</td></tr>
+</table>
+</div>
+<p class="format-note" style="margin:12px 2px 0"><span class="en">For a lesson, you also need to pay admission.</span></p>
+</div>
+
+<div class="card" id="f3-d1-q1"></div>
+<div class="card" id="f3-d1-q2"></div>
+</section>
+
+<section class="daimon" id="f3-d2" aria-label="形式3 大問2">
+<div class="daimon-head">
+<h3 class="daimon-title">大問2</h3>
+<p class="format-note">次の2つの表をもとに、ア〜カから正しいものを2つ選びなさい。</p>
+</div>
+
+<div class="card">
+<div class="tables-2">
+<table>
+<caption class="en">Hoshi Cafe Menu（メニュー表）</caption>
+<tr><th>Item</th><th class="num">Price</th></tr>
+<tr><td>Sandwich</td><td class="num">650 yen</td></tr>
+<tr><td>Salad</td><td class="num">400 yen</td></tr>
+<tr><td>Soup</td><td class="num">350 yen</td></tr>
+<tr><td>Pasta</td><td class="num">900 yen</td></tr>
+<tr><td>Cake</td><td class="num">450 yen</td></tr>
+<tr><td>Orange juice</td><td class="num">300 yen</td></tr>
+<tr><td>Coffee</td><td class="num">400 yen</td></tr>
+<tr><td>Tea</td><td class="num">350 yen</td></tr>
+<tr><td colspan="2">You can order pasta only on weekdays.</td></tr>
+<tr><td colspan="2">You can order cake only on weekends.</td></tr>
+</table>
+<table>
+<caption class="en">Lunch Sets（セット表）</caption>
+<tr><th>Set</th><th>Items</th><th class="num">Price</th></tr>
+<tr><td>Set A</td><td>Sandwich + orange juice</td><td class="num">850 yen</td></tr>
+<tr><td>Set B</td><td>Pasta + salad + coffee</td><td class="num">1,500 yen</td></tr>
+<tr><td>Set C</td><td>Soup + salad + cake</td><td class="num">1,100 yen</td></tr>
+<tr><td>Set D</td><td>Sandwich + soup + tea</td><td class="num">1,200 yen</td></tr>
+<tr><td colspan="3">You can order the lunch sets on weekends, too.</td></tr>
+<tr><td colspan="3">The rules for pasta and cake also apply to the sets.</td></tr>
+</table>
+</div>
+</div>
+
+<div class="card" id="f3-d2-q1"></div>
+<div class="card" id="f3-d2-q2"></div>
+</section>
+
+<section class="daimon" id="f3-d3" aria-label="形式3 大問3">
+<div class="daimon-head">
+<h3 class="daimon-title">大問3</h3>
+<p class="format-note">次の2つの表をもとに、ア〜カから正しいものを2つ選びなさい。</p>
+</div>
+
+<div class="card">
+<div class="tables-2">
+<table>
+<caption class="en">Aoi Library（図書館表）</caption>
+<tr><th colspan="2">Opening Hours</th></tr>
+<tr><td>Monday</td><td>Closed</td></tr>
+<tr><td>Tuesday – Friday</td><td>9:30 a.m. – 7:00 p.m.</td></tr>
+<tr><td>Saturday</td><td>9:30 a.m. – 6:00 p.m.</td></tr>
+<tr><td>Sunday</td><td>10:00 a.m. – 5:00 p.m.</td></tr>
+<tr><th colspan="2">Borrowing Books</th></tr>
+<tr><td>Adults</td><td>10 books for three weeks</td></tr>
+<tr><td>Junior high school students</td><td>6 books for two weeks</td></tr>
+<tr><td>Elementary school students</td><td>4 books for two weeks</td></tr>
+<tr><td colspan="2">The study room closes 30 minutes before the library.</td></tr>
+</table>
+<table class="lesson-table">
+<caption class="en">Events at the Library（イベント表）</caption>
+<tr><th>Event</th><th>Day</th><th>Time</th><th>For</th></tr>
+<tr><td>Story Time</td><td>Sat.</td><td>10:30 – 11:00 a.m.</td><td>Elementary</td></tr>
+<tr><td>English Talk</td><td>Wed.</td><td>4:00 – 5:00 p.m.</td><td>Junior high</td></tr>
+<tr><td>Science Workshop</td><td>Sun.</td><td>1:00 – 3:00 p.m.</td><td>Elementary &amp; junior high</td></tr>
+<tr><td>Book Club</td><td>Fri.</td><td>5:30 – 6:30 p.m.</td><td>Adults</td></tr>
+<tr><td>Computer Class</td><td>Thu.</td><td>6:00 – 7:00 p.m.</td><td>Adults</td></tr>
+<tr><td>Movie Day</td><td>Sat.</td><td>2:00 – 4:00 p.m.</td><td>Everyone</td></tr>
+</table>
+</div>
+</div>
+
+<div class="card" id="f3-d3-q1"></div>
+<div class="card" id="f3-d3-q2"></div>
+</section>
+
+<section class="daimon" id="f3-d4" aria-label="形式3 大問4">
+<div class="daimon-head">
+<h3 class="daimon-title">大問4</h3>
+<p class="format-note">次の2つの表をもとに、ア〜カから正しいものを2つ選びなさい。</p>
+</div>
+
+<div class="card">
+<div class="tables-2">
+<table>
+<caption class="en">Trains: Sakura Station to Midori Station（電車表）</caption>
+<tr><th>Train</th><th>Leaves Sakura</th><th>Arrives at Midori</th></tr>
+<tr><td>A</td><td>8:05 a.m.</td><td>8:32 a.m.</td></tr>
+<tr><td>B</td><td>8:20 a.m.</td><td>8:47 a.m.</td></tr>
+<tr><td>C</td><td>8:35 a.m.</td><td>9:02 a.m.</td></tr>
+<tr><td>D</td><td>8:50 a.m.</td><td>9:17 a.m.</td></tr>
+</table>
+<table>
+<caption class="en">Buses: Midori Station to City Hall（バス表）</caption>
+<tr><th>Leaves Midori</th><th>Arrives at City Hall</th></tr>
+<tr><td>8:40 a.m.</td><td>8:55 a.m.</td></tr>
+<tr><td>8:52 a.m.</td><td>9:07 a.m.</td></tr>
+<tr><td>9:05 a.m.</td><td>9:20 a.m.</td></tr>
+<tr><td>9:20 a.m.</td><td>9:35 a.m.</td></tr>
+<tr><td colspan="2">To change from a train to a bus, you need at least five minutes.</td></tr>
+</table>
+</div>
+</div>
+
+<div class="card" id="f3-d4-q1"></div>
+<div class="card" id="f3-d4-q2"></div>
+</section>
+
+<section class="daimon" id="f3-d5" aria-label="形式3 大問5">
+<div class="daimon-head">
+<h3 class="daimon-title">大問5</h3>
+<p class="format-note">次の2つの表をもとに、ア〜カから正しいものを2つ選びなさい。</p>
+</div>
+
+<div class="card">
+<div class="tables-2">
+<table>
+<caption class="en">Weather Forecast（天気表）</caption>
+<tr><th>Day</th><th>Weather</th><th class="num">Temperature</th><th class="num">Chance of Rain</th></tr>
+<tr><td>Saturday</td><td>Sunny</td><td class="num">24°C</td><td class="num">10%</td></tr>
+<tr><td>Sunday</td><td>Rainy</td><td class="num">19°C</td><td class="num">80%</td></tr>
+<tr><td>Monday</td><td>Cloudy</td><td class="num">21°C</td><td class="num">30%</td></tr>
+<tr><td colspan="4">We cancel outdoor events if the chance of rain is 50% or more.</td></tr>
+</table>
+<table>
+<caption class="en">Weekend Plans（予定表）</caption>
+<tr><th>Event</th><th>Day</th><th>Place</th><th>Bring</th></tr>
+<tr><td>Picnic</td><td>Saturday</td><td>Park</td><td>Lunch and a hat</td></tr>
+<tr><td>Star watching</td><td>Saturday night</td><td>Park</td><td>A warm jacket</td></tr>
+<tr><td>Soccer game</td><td>Sunday</td><td>School ground</td><td>Uniform and a water bottle</td></tr>
+<tr><td>Museum visit</td><td>Monday</td><td>Museum</td><td>A notebook</td></tr>
+</table>
+</div>
+</div>
+
+<div class="card" id="f3-d5-q1"></div>
+<div class="card" id="f3-d5-q2"></div>
+</section>
+
+<section class="daimon" id="f3-d6" aria-label="形式3 大問6">
+<div class="daimon-head">
+<h3 class="daimon-title">大問6</h3>
+<p class="format-note">次の2つの表をもとに、ア〜カから正しいものを2つ選びなさい。</p>
+</div>
+
+<div class="card">
+<div class="tables-2">
+<table>
+<caption class="en">Movie Tickets（料金表）</caption>
+<tr><th>Ticket</th><th class="num">Price</th></tr>
+<tr><td>Adults</td><td class="num">1,800 yen</td></tr>
+<tr><td>High school students</td><td class="num">1,500 yen</td></tr>
+<tr><td>Junior high school students</td><td class="num">1,200 yen</td></tr>
+<tr><td>Elementary school students</td><td class="num">800 yen</td></tr>
+</table>
+<table>
+<caption class="en">Discounts（割引表）</caption>
+<tr><th>When</th><th>Discount</th></tr>
+<tr><td>Tuesday</td><td>Everyone pays 1,000 yen.</td></tr>
+<tr><td>Sunday</td><td>Elementary school students pay half price.</td></tr>
+<tr><td>Weekdays after 4:00 p.m.</td><td>Junior high and high school students pay 200 yen less.</td></tr>
+<tr><td colspan="2">You can use only one discount. You pay the cheapest price.</td></tr>
+</table>
+</div>
+</div>
+
+<div class="card" id="f3-d6-q1"></div>
+<div class="card" id="f3-d6-q2"></div>
+</section>
+
+<section class="daimon" id="f3-d7" aria-label="形式3 大問7">
+<div class="daimon-head">
+<h3 class="daimon-title">大問7</h3>
+<p class="format-note">次の2つの表をもとに、ア〜カから正しいものを2つ選びなさい。</p>
+</div>
+
+<div class="card">
+<div class="tables-2">
+<table>
+<caption class="en">At a Sports Shop（商品表）</caption>
+<tr><th>Item</th><th class="num">Price</th><th class="num">In Stock</th></tr>
+<tr><td>Soccer ball</td><td class="num">2,400 yen</td><td class="num">5</td></tr>
+<tr><td>Tennis racket</td><td class="num">6,800 yen</td><td class="num">2</td></tr>
+<tr><td>Running shoes</td><td class="num">5,500 yen</td><td class="num">8</td></tr>
+<tr><td>Water bottle</td><td class="num">1,200 yen</td><td class="num">15</td></tr>
+<tr><td>Cap</td><td class="num">1,800 yen</td><td class="num">0</td></tr>
+<tr><td>Gloves</td><td class="num">1,500 yen</td><td class="num">6</td></tr>
+</table>
+<table>
+<caption class="en">Shop Services（サービス表）</caption>
+<tr><th>Service</th><th>Condition</th></tr>
+<tr><td>Member discount</td><td>Members pay 300 yen less in total if they spend 2,000 yen or more at one time.</td></tr>
+<tr><td>Free wrapping</td><td>Free for gifts of 2,000 yen or more.</td></tr>
+<tr><td>Free delivery</td><td>Free if you spend 8,000 yen or more before the member discount.</td></tr>
+</table>
+</div>
+</div>
+
+<div class="card" id="f3-d7-q1"></div>
+<div class="card" id="f3-d7-q2"></div>
+</section>
+
+<section class="daimon" id="f3-d8" aria-label="形式3 大問8">
+<div class="daimon-head">
+<h3 class="daimon-title">大問8</h3>
+<p class="format-note">次の2つの表をもとに、ア〜カから正しいものを2つ選びなさい。</p>
+</div>
+
+<div class="card">
+<div class="tables-2">
+<table>
+<caption class="en">Delivery Days（配達表）</caption>
+<tr><th>Area</th><th>Delivery Days</th></tr>
+<tr><td>North</td><td>Monday and Thursday</td></tr>
+<tr><td>South</td><td>Tuesday and Friday</td></tr>
+<tr><td>East</td><td>Wednesday and Saturday</td></tr>
+<tr><td>West</td><td>Monday, Wednesday, and Friday</td></tr>
+<tr><td colspan="2">There is no delivery on Sunday.</td></tr>
+</table>
+<table>
+<caption class="en">Box Prices（料金表）</caption>
+<tr><th>Box</th><th>Weight</th><th class="num">Price</th></tr>
+<tr><td>Small</td><td>Up to 2 kg</td><td class="num">600 yen</td></tr>
+<tr><td>Medium</td><td>Up to 5 kg</td><td class="num">800 yen</td></tr>
+<tr><td>Large</td><td>Up to 10 kg</td><td class="num">1,100 yen</td></tr>
+<tr><td colspan="3">Cold delivery: 200 yen more. Express delivery: 400 yen more. You can use both.</td></tr>
+</table>
+</div>
+</div>
+
+<div class="card" id="f3-d8-q1"></div>
+<div class="card" id="f3-d8-q2"></div>
+</section>
+
+<section class="daimon" id="f3-d9" aria-label="形式3 大問9">
+<div class="daimon-head">
+<h3 class="daimon-title">大問9</h3>
+<p class="format-note">次の2つの表をもとに、ア〜カから正しいものを2つ選びなさい。</p>
+</div>
+
+<div class="card">
+<div class="tables-2">
+<table>
+<caption class="en">Curry Recipe (for Four People)（レシピ表）</caption>
+<tr><th>Item</th><th class="num">Amount</th></tr>
+<tr><td>Potatoes</td><td class="num">400 g</td></tr>
+<tr><td>Onions</td><td class="num">2</td></tr>
+<tr><td>Carrots</td><td class="num">3</td></tr>
+<tr><td>Tomatoes</td><td class="num">4</td></tr>
+<tr><td>Chicken</td><td class="num">500 g</td></tr>
+<tr><td>Rice</td><td class="num">600 g</td></tr>
+</table>
+<table>
+<caption class="en">What We Have at Home（家にあるもの表）</caption>
+<tr><th>Item</th><th class="num">Amount</th></tr>
+<tr><td>Potatoes</td><td class="num">700 g</td></tr>
+<tr><td>Onions</td><td class="num">5</td></tr>
+<tr><td>Carrots</td><td class="num">4</td></tr>
+<tr><td>Tomatoes</td><td class="num">7</td></tr>
+<tr><td>Chicken</td><td class="num">1,000 g</td></tr>
+<tr><td>Rice</td><td class="num">1,200 g</td></tr>
+</table>
+</div>
+</div>
+
+<div class="card" id="f3-d9-q1"></div>
+<div class="card" id="f3-d9-q2"></div>
+</section>
+
+<section class="daimon" id="f3-d10" aria-label="形式3 大問10">
+<div class="daimon-head">
+<h3 class="daimon-title">大問10</h3>
+<p class="format-note">次の2つの表をもとに、ア〜カから正しいものを2つ選びなさい。</p>
+</div>
+
+<div class="card">
+<div class="tables-2">
+<table>
+<caption class="en">Soccer Tournament Results（結果表）</caption>
+<tr><th>Team</th><th class="num">Wins</th><th class="num">Draws</th><th class="num">Losses</th><th class="num">Goals</th></tr>
+<tr><td>Red</td><td class="num">3</td><td class="num">1</td><td class="num">0</td><td class="num">8</td></tr>
+<tr><td>Blue</td><td class="num">2</td><td class="num">2</td><td class="num">0</td><td class="num">6</td></tr>
+<tr><td>Green</td><td class="num">2</td><td class="num">1</td><td class="num">1</td><td class="num">7</td></tr>
+<tr><td>Yellow</td><td class="num">1</td><td class="num">0</td><td class="num">3</td><td class="num">3</td></tr>
+<tr><td>White</td><td class="num">0</td><td class="num">0</td><td class="num">4</td><td class="num">1</td></tr>
+</table>
+<table>
+<caption class="en">Tournament Rules（ルール表）</caption>
+<tr><th>Result</th><th class="num">Points</th></tr>
+<tr><td>Win</td><td class="num">3</td></tr>
+<tr><td>Draw</td><td class="num">1</td></tr>
+<tr><td>Loss</td><td class="num">0</td></tr>
+</table>
+</div>
+</div>
+
+<div class="card" id="f3-d10-q1"></div>
+<div class="card" id="f3-d10-q2"></div>
+</section>
+
+<div class="page-links">
+<a href="#format2">← 形式2へ</a>
+<span class="spacer"></span>
+<a href="#cover">表紙・目次へ</a>
+</div>
+</div>
+</main>
+
+<script>
+var MARKS = ["ア","イ","ウ","エ","オ","カ"];
+
+function el(tag, cls, text){
+var e = document.createElement(tag);
+if (cls) e.className = cls;
+if (text!= null) e.textContent = text;
+return e;
+}
+
+/* ---------- single-answer sub-questions (formats 1 & 2) ----------
+opts: { asCard }
+Sub-questions are labelled within their daimon, e.g. 大問1(1);
+only daimon sections are jump targets. */
+function renderSingle(container, q, label, opts){
+opts = opts || {};
+var wrap = el("div", "q" + (opts.asCard? " q-card": ""));
+wrap.appendChild(el("p", "q-label", label));
+var qt = el("p", "q-text en");
+qt.innerHTML = q.text;
+wrap.appendChild(qt);
+
+var choices = el("div", "choices choices-4");
+var feedback = el("div", "feedback");
+feedback.setAttribute("aria-live", "polite");
+var retry = el("button", "retry", "リセット");
+retry.type = "button";
+
+var buttons = q.choices.map(function(choice, i){
+var b = el("button", "choice");
+b.type = "button";
+b.appendChild(el("span", "mark", MARKS[i]));
+b.appendChild(el("span", "en", choice));
+b.addEventListener("click", function(){
+var isCorrect = (i === q.answer);
+buttons.forEach(function(btn, j){
+btn.disabled = true;
+if (j === q.answer) btn.classList.add("correct");
+else if (j === i) btn.classList.add("wrong");
+else btn.classList.add("dim");
+});
+feedback.className = "feedback show " + (isCorrect? "ok": "ng");
+feedback.innerHTML = "";
+feedback.appendChild(el("span", "verdict", isCorrect? "○ 正解": "× 不正解"));
+feedback.appendChild(document.createTextNode(q.reason));
+retry.classList.add("show");
+});
+choices.appendChild(b);
+return b;
+});
+
+retry.addEventListener("click", function(){
+buttons.forEach(function(btn){
+btn.disabled = false;
+btn.classList.remove("correct", "wrong", "dim");
+});
+feedback.className = "feedback";
+feedback.innerHTML = "";
+retry.classList.remove("show");
+});
+
+wrap.appendChild(choices);
+wrap.appendChild(feedback);
+wrap.appendChild(retry);
+container.appendChild(wrap);
+}
+
+/* ---------- format 1, 大問1 data ----------
+Sub-questions for the graph in section#f1-d1. Future daimon are
+added as further section.daimon blocks; the chapter index and
+the cover count pick them up automatically. */
+var B = '<span class="blank">______</span>';
+var format1Daimon1 = [
+{
+text: "The number of visitors was the largest in " + B + ".",
+choices: ["June", "July", "August", "September"],
+answer: 2,
+reason: "根拠：8月は3,600人で、12か月の中でいちばん多い。"
+},
+{
+text: "The number of visitors increased every month from " + B + ".",
+choices: ["January to April", "April to July", "May to August", "August to November"],
+answer: 0,
+reason: "根拠：1月1,200→2月1,400→3月2,000→4月2,600と、毎月増えている。"
+},
+{
+text: "There were 1,800 more visitors in August than in " + B + ".",
+choices: ["March", "June", "September", "November"],
+answer: 1,
+reason: "根拠：8月は3,600人。3,600−1,800＝1,800人で、6月が1,800人。"
+},
+{
+text: "There were more visitors in " + B + " than in October, but fewer than in April.",
+choices: ["March", "May", "September", "November"],
+answer: 1,
+reason: "根拠：10月の2,200人より多く、4月の2,600人より少ないのは5月の2,400人。"
+}
+];
+var f1box = document.getElementById("format1-questions");
+format1Daimon1.forEach(function(q, i){
+var n = i + 1;
+renderSingle(f1box, q, "大問1(" + n + ")", { asCard: true });
+});
+
+/* ---------- format 1, 大問2 data ----------
+Table in section#f1-d2: students in school clubs, 2024 vs 2025. */
+var format1Daimon2 = [
+{
+text: "The " + B + " club had more students than the English club in 2024, but fewer in 2025.",
+choices: ["science", "art", "brass band", "basketball"],
+answer: 1,
+reason: "根拠：美術部は2024年24人、2025年20人で、2024年は英語部より多く、2025年は英語部より少ない。"
+},
+{
+text: "In 2025, the " + B + " club had more students than any other club.",
+choices: ["soccer", "basketball", "brass band", "art"],
+answer: 0,
+reason: "根拠：2025年はサッカー部が40人で、次に多い吹奏楽部（36人）より多い。"
+},
+{
+text: "There were five more students in the " + B + " club in 2025 than in 2024.",
+choices: ["brass band", "soccer", "English", "science"],
+answer: 3,
+reason: "根拠：科学部は2024年14人→2025年19人で、5人増えている。"
+},
+{
+text: "In 2024, the basketball club had 20 more students than the " + B + " club.",
+choices: ["soccer", "art", "brass band", "English"],
+answer: 3,
+reason: "根拠：2024年のバスケットボール部は36人。36−20＝16人で、英語部が16人。"
+}
+];
+var f1box2 = document.getElementById("format1-questions-2");
+format1Daimon2.forEach(function(q, i){
+var n = i + 1;
+renderSingle(f1box2, q, "大問2(" + n + ")", { asCard: true });
+});
+
+/* ---------- format 1, 大問3 data ----------
+Table in section#f1-d3: books read by four classes, Sep.–Dec. */
+var format1Daimon3 = [
+{
+text: "In November, students in Class 2-B read " + B + " more books than students in Class 2-C.",
+choices: ["22", "5", "21", "10"],
+answer: 0,
+reason: "根拠：11月は2-Bが63冊、2-Cが41冊。63−41＝22冊。"
+},
+{
+text: "Students in Class " + B + " read more books in October than in September, but fewer books in November than in October.",
+choices: ["2-D", "2-B", "2-C", "2-A"],
+answer: 3,
+reason: "根拠：2-Aは9月48冊→10月62冊と増え、11月は54冊と減っている。"
+},
+{
+text: "Students in Class 2-D read " + B + " books from September to December.",
+choices: ["93", "197", "104", "98"],
+answer: 1,
+reason: "根拠：2-Dは44＋49＋49＋55＝197冊。"
+},
+{
+text: "Students in Class " + B + " read fewer than 50 books in September, but more than 55 books in November.",
+choices: ["2-B", "2-C", "2-A", "2-D"],
+answer: 0,
+reason: "根拠：2-Bは9月36冊で50冊より少なく、11月63冊で55冊より多い。"
+}
+];
+var f1box3 = document.getElementById("format1-questions-3");
+format1Daimon3.forEach(function(q, i){
+var n = i + 1;
+renderSingle(f1box3, q, "大問3(" + n + ")", { asCard: true });
+});
+
+/* ---------- format 1, 大問4 data ----------
+Table in section#f1-d4: how students come to school (%), 2023 vs 2025. */
+var format1Daimon4 = [
+{
+text: "In 2025, " + B + " percent of students came to school by bicycle or by train.",
+choices: ["45", "43", "47", "50"],
+answer: 2,
+reason: "根拠：2025年は自転車31％、電車16％。31＋16＝47％。"
+},
+{
+text: "The percentage of students who walked " + B + " from 2023 to 2025.",
+choices: ["increased by four points", "decreased by two points", "decreased by four points", "stayed the same"],
+answer: 2,
+reason: "根拠：徒歩は2023年38％→2025年34％で、4ポイント減っている。"
+},
+{
+text: "In 2023, the percentage of students who came to school by bus was " + B + " points higher than the percentage of students who came by train.",
+choices: ["7", "2", "5", "3"],
+answer: 0,
+reason: "根拠：2023年はバス21％、電車14％。21−14＝7ポイント。"
+},
+{
+text: "In 2025, " + B + " was the second most popular way to come to school.",
+choices: ["taking the bus", "riding a bicycle", "taking the train", "walking"],
+answer: 1,
+reason: "根拠：2025年は徒歩34％がいちばん多く、次は自転車31％。"
+}
+];
+var f1box4 = document.getElementById("format1-questions-4");
+format1Daimon4.forEach(function(q, i){
+var n = i + 1;
+renderSingle(f1box4, q, "大問4(" + n + ")", { asCard: true });
+});
+
+/* ---------- format 1, 大問5 data ----------
+Table in section#f1-d5: average temperatures in four cities. */
+var format1Daimon5 = [
+{
+text: "In April, it was " + B + " degrees warmer in Fukuoka than in Sapporo.",
+choices: ["6", "4", "8", "10"],
+answer: 2,
+reason: "根拠：4月は福岡16℃、札幌8℃。16−8＝8度。"
+},
+{
+text: "The temperature changed the least between January and August in " + B + ".",
+choices: ["Sapporo", "Sendai", "Nagoya", "Fukuoka"],
+answer: 3,
+reason: "根拠：1月と8月の差は札幌25度、仙台23度、名古屋23度、福岡22度で、福岡がいちばん小さい。"
+},
+{
+text: "From April to November, the temperature fell by " + B + " degrees in Nagoya.",
+choices: ["7", "4", "3", "12"],
+answer: 2,
+reason: "根拠：名古屋の4月と11月の気温の差は3度で、11月のほうが低い。"
+},
+{
+text: "In April, it was warmer than 14 degrees in " + B + ", but in November, it was colder than 13 degrees there.",
+choices: ["Nagoya", "Fukuoka", "Sendai", "Sapporo"],
+answer: 0,
+reason: "根拠：名古屋は4月15℃で14℃より暖かく、11月12℃で13℃より寒い。"
+}
+];
+var f1box5 = document.getElementById("format1-questions-5");
+format1Daimon5.forEach(function(q, i){
+var n = i + 1;
+renderSingle(f1box5, q, "大問5(" + n + ")", { asCard: true });
+});
+
+/* ---------- format 1, 大問6 data ----------
+Bar chart in section#f1-d6: cans collected by six classes. */
+var format1Daimon6 = [
+{
+text: "Class 2-D collected " + B + " more cans than Class 2-F.",
+choices: ["55", "65", "35", "45"],
+answer: 1,
+reason: "根拠：2-Dは140個、2-Fは75個。140−75＝65個。"
+},
+{
+text: "Classes 2-A and 2-C collected " + B + " cans in total.",
+choices: ["205", "170", "180", "190"],
+answer: 2,
+reason: "根拠：2-Aは85個、2-Cは95個。85＋95＝180個。"
+},
+{
+text: B + " classes collected more than 100 cans.",
+choices: ["Two", "Four", "Five", "Three"],
+answer: 3,
+reason: "根拠：100個より多いクラスは3つある。"
+},
+{
+text: "Class " + B + " collected more cans than Class 2-C, but fewer cans than Class 2-B.",
+choices: ["2-A", "2-D", "2-E", "2-F"],
+answer: 2,
+reason: "根拠：2-Cの95個より多く、2-Bの120個より少ないのは2-Eの110個。"
+}
+];
+var f1box6 = document.getElementById("format1-questions-6");
+format1Daimon6.forEach(function(q, i){
+var n = i + 1;
+renderSingle(f1box6, q, "大問6(" + n + ")", { asCard: true });
+});
+
+/* ---------- format 1, 大問7 data ----------
+Table in section#f1-d7: sports day points by team and event. */
+var format1Daimon7 = [
+{
+text: "The " + B + " team got the same points in the tug of war and the ball toss.",
+choices: ["Red", "Blue", "Green", "Yellow"],
+answer: 3,
+reason: "根拠：黄チームは綱引き15点、玉入れ15点で同じ。"
+},
+{
+text: "The Blue team got " + B + " more points than the Green team in total.",
+choices: ["5", "15", "10", "20"],
+answer: 1,
+reason: "根拠：青チームの合計は100点、緑チームの合計は85点。100−85＝15点。"
+},
+{
+text: "The " + B + " team got more than 20 points in three events.",
+choices: ["Red", "Green", "Blue", "Yellow"],
+answer: 2,
+reason: "根拠：青チームはリレー25点、綱引き30点、ダンス25点で、20点より多い種目が3つある。"
+},
+{
+text: "The " + B + " team got 15 more points in the relay than in the dance.",
+choices: ["Blue", "Green", "Yellow", "Red"],
+answer: 3,
+reason: "根拠：赤チームはリレー30点、ダンス15点。30−15＝15点。"
+}
+];
+var f1box7 = document.getElementById("format1-questions-7");
+format1Daimon7.forEach(function(q, i){
+var n = i + 1;
+renderSingle(f1box7, q, "大問7(" + n + ")", { asCard: true });
+});
+
+/* ---------- format 1, 大問8 data ----------
+Table in section#f1-d8: school festival visitors, Sat./Sun. */
+var format1Daimon8 = [
+{
+text: "There were " + B + " visitors on Saturday in total.",
+choices: ["770", "800", "670", "640"],
+answer: 0,
+reason: "根拠：土曜は午前420人、午後350人。420＋350＝770人。"
+},
+{
+text: "There were " + B + " more visitors on Saturday morning than on Sunday afternoon.",
+choices: ["40", "60", "90", "130"],
+answer: 3,
+reason: "根拠：土曜の午前は420人、日曜の午後は290人。420−290＝130人。"
+},
+{
+text: "The number of visitors was the second largest on " + B + ".",
+choices: ["Saturday afternoon", "Sunday morning", "Sunday afternoon", "Saturday morning"],
+answer: 1,
+reason: "根拠：いちばん多いのは土曜の午前420人で、次は日曜の午前380人。"
+},
+{
+text: "There were " + B + " visitors a day on average over the two days.",
+choices: ["720", "770", "670", "710"],
+answer: 0,
+reason: "根拠：2日間の合計は770＋670＝1,440人。1,440÷2＝720人。"
+}
+];
+var f1box8 = document.getElementById("format1-questions-8");
+format1Daimon8.forEach(function(q, i){
+var n = i + 1;
+renderSingle(f1box8, q, "大問8(" + n + ")", { asCard: true });
+});
+
+/* ---------- format 1, 大問9 data ----------
+Table in section#f1-d9: 50-meter race times in May, July, September. */
+var format1Daimon9 = [
+{
+text: B + " swam nine seconds faster in September than in May.",
+choices: ["Haru", "Riko", "Toma", "Saki"],
+answer: 2,
+reason: "根拠：Tomaは5月47秒、9月38秒。47−38＝9秒速くなっている。"
+},
+{
+text: B + " finished in 39 seconds or less in July, but finished more slowly in September than in July.",
+choices: ["Saki", "Riko", "Toma", "Yuna"],
+answer: 0,
+reason: "根拠：Sakiは7月38秒で39秒以下、9月は39秒で7月より遅い。"
+},
+{
+text: "In May, " + B + " was the second fastest of the five swimmers.",
+choices: ["Saki", "Haru", "Riko", "Yuna"],
+answer: 2,
+reason: "根拠：5月はいちばん速いSakiが40秒で、次はRikoの42秒。"
+},
+{
+text: "In September, the fastest swimmer was " + B + " seconds faster than the slowest swimmer.",
+choices: ["4", "5", "7", "9"],
+answer: 1,
+reason: "根拠：9月はいちばん速いRikoが37秒、いちばん遅いHaruが42秒。42−37＝5秒。"
+}
+];
+var f1box9 = document.getElementById("format1-questions-9");
+format1Daimon9.forEach(function(q, i){
+var n = i + 1;
+renderSingle(f1box9, q, "大問9(" + n + ")", { asCard: true });
+});
+
+/* ---------- format 1, 大問10 data ----------
+Table in section#f1-d10: favorite fruits (%), boys vs girls. */
+var format1Daimon10 = [
+{
+text: B + " were more popular than any other fruit with both boys and girls.",
+choices: ["Apples", "Bananas", "Peaches", "Grapes"],
+answer: 3,
+reason: "根拠：ぶどうは男子27％、女子29％で、どちらもいちばん多い。"
+},
+{
+text: "Bananas were " + B + " points more popular with boys than with girls.",
+choices: ["4", "7", "5", "16"],
+answer: 1,
+reason: "根拠：バナナは男子23％、女子16％。23−16＝7ポイント。"
+},
+{
+text: "Fewer than 20 percent of girls chose " + B + ", but more than 22 percent of boys did.",
+choices: ["bananas", "peaches", "apples", "grapes"],
+answer: 0,
+reason: "根拠：バナナは女子16％で20％より少なく、男子23％で22％より多い。"
+},
+{
+text: B + " were more than five points more popular with girls than with boys.",
+choices: ["Bananas", "Oranges", "Grapes", "Apples"],
+answer: 3,
+reason: "根拠：りんごは男子17％、女子24％。24−17＝7ポイントで、5ポイントより多い。"
+}
+];
+var f1box10 = document.getElementById("format1-questions-10");
+format1Daimon10.forEach(function(q, i){
+var n = i + 1;
+renderSingle(f1box10, q, "大問10(" + n + ")", { asCard: true });
+});
+
+/* ---------- format 2, 大問1 data ---------- */
+renderSingle(document.getElementById("f2-d1-q1"), {
+text: "【X】に入るものはどれですか。",
+choices: ["10:00", "10:10", "10:20", "10:30"],
+answer: 2,
+reason: "根拠：バスは9:45に出発し、乗車時間は25分なので10:10に着く。そこから公園まで10分歩くので、到着は10:20。"
+}, "大問1(1)（表1）");
+
+renderSingle(document.getElementById("f2-d1-q2"), {
+text: "【Y】に入るものはどれですか。",
+choices: ["1,500 yen", "3,000 yen", "3,600 yen", "10,500 yen"],
+answer: 0,
+reason: "根拠：1人分はバス400円＋ジュース150円＋お菓子200円＝750円。14人分は750円×14人＝10,500円。クラブのお金12,000円から引くと、残りは1,500円。"
+}, "大問1(2)（表2）");
+
+/* ---------- format 2, 大問2 data ---------- */
+renderSingle(document.getElementById("f2-d2-q1"), {
+text: "【X】に入るものはどれですか。",
+choices: ["160 yen", "560 yen", "880 yen", "1,460 yen"],
+answer: 1,
+reason: "根拠：チケットは学生半額で400円、電車は往復で320円×2＝640円、昼食は900円。合計1,940円なので、持っていく2,500円から引くと残りは560円。"
+}, "大問2(1)（表1）");
+
+renderSingle(document.getElementById("f2-d2-q2"), {
+text: "【Y】に入るものはどれですか。",
+choices: ["Saturday, June 7", "Sunday, June 8", "Saturday, June 14", "Sunday, June 15"],
+answer: 3,
+reason: "根拠：展示は6月6日〜15日で、週末の候補は7・8・14・15日。Minaは毎週土曜にピアノがあるので7日と14日は×、Ryoは8日にサッカーの試合があるので8日も×。残るのは15日（日曜）。"
+}, "大問2(2)（表2）");
+
+/* ---------- format 2, 大問3 data ---------- */
+renderSingle(document.getElementById("f2-d3-q1"), {
+text: "【X】に入るものはどれですか。",
+choices: ["6", "4", "2", "8"],
+answer: 1,
+reason: "根拠：生徒30人を5人ずつのグループに分けると、30÷5＝6グループ。各グループに先生が1人必要で、来る先生は2人なので、あと4人必要。"
+}, "大問3(1)（表1）");
+
+renderSingle(document.getElementById("f2-d3-q2"), {
+text: "【Y】に入るものはどれですか。",
+choices: ["10:30", "9:50", "10:40", "10:50"],
+answer: 2,
+reason: "根拠：9:00に始めて50分清掃すると9:50。10分休んで10:00から40分清掃するので、終わるのは10:40。"
+}, "大問3(2)（表2）");
+
+/* ---------- format 2, 大問4 data ---------- */
+renderSingle(document.getElementById("f2-d4-q1"), {
+text: "【X】に入るものはどれですか。",
+choices: ["15", "11", "19", "60"],
+answer: 0,
+reason: "根拠：観客は28家族×2人＋先生4人＝60人。ホールに45脚あるので、あと60−45＝15脚必要。"
+}, "大問4(1)（表1）");
+
+renderSingle(document.getElementById("f2-d4-q2"), {
+text: "【Y】に入るものはどれですか。",
+choices: ["3:15", "3:45", "2:55", "3:30"],
+answer: 3,
+reason: "根拠：2:00に始めて前半40分で2:40、休憩15分で2:55、後半35分で終わるのは3:30。"
+}, "大問4(2)（表2）");
+
+/* ---------- format 2, 大問5 data ---------- */
+renderSingle(document.getElementById("f2-d5-q1"), {
+text: "【X】に入るものはどれですか。",
+choices: ["96", "102", "108", "90"],
+answer: 1,
+reason: "根拠：生徒分は32人×3クラス＝96部。先生分の6部を足すと、合計102部。"
+}, "大問5(1)（表1）");
+
+renderSingle(document.getElementById("f2-d5-q2"), {
+text: "【Y】に入るものはどれですか。",
+choices: ["Monday, June 9", "Friday, June 6", "Monday, June 16", "Sunday, June 8"],
+answer: 0,
+reason: "根拠：6月2日（月）から取材2日・執筆2日で、印刷は6月6日（金）。週末は配れないので、配るのは次の月曜、6月9日。"
+}, "大問5(2)（表2）");
+
+/* ---------- format 2, 大問6 data ---------- */
+renderSingle(document.getElementById("f2-d6-q1"), {
+text: "【X】に入るものはどれですか。",
+choices: ["48", "42", "30", "18"],
+answer: 3,
+reason: "根拠：花は4つの花壇×12本＝48本必要。今30本あるので、あと48−30＝18本買う。"
+}, "大問6(1)（表1）");
+
+renderSingle(document.getElementById("f2-d6-q2"), {
+text: "【Y】に入るものはどれですか。",
+choices: ["Saturday, May 24", "Thursday, May 22", "Friday, May 23", "Sunday, May 25"],
+answer: 2,
+reason: "根拠：5月14日（水）から10日間水やりをする。14日を1日目と数えると、10日目は5月23日（金）。"
+}, "大問6(2)（表2）");
+
+/* ---------- format 2, 大問7 data ---------- */
+renderSingle(document.getElementById("f2-d7-q1"), {
+text: "【X】に入るものはどれですか。",
+choices: ["2,500 yen", "5,300 yen", "700 yen", "1,200 yen"],
+answer: 2,
+reason: "根拠：集めたお金は200円×30人＝6,000円。ケーキ3,500円と花1,800円で合計5,300円なので、残りは700円。"
+}, "大問7(1)（表1）");
+
+renderSingle(document.getElementById("f2-d7-q2"), {
+text: "【Y】に入るものはどれですか。",
+choices: ["4:15", "4:25", "4:35", "3:45"],
+answer: 1,
+reason: "根拠：学校は3:30に終わり、準備に45分で4:15。森先生はその10分後に来るので、パーティーは4:25に始まる。"
+}, "大問7(2)（表2）");
+
+/* ---------- format 2, 大問8 data ---------- */
+renderSingle(document.getElementById("f2-d8-q1"), {
+text: "【X】に入るものはどれですか。",
+choices: ["84", "56", "28", "34"],
+answer: 3,
+reason: "根拠：必要な本は28人×3冊＝84冊。学校の図書館に50冊あるので、あと84−50＝34冊借りる。"
+}, "大問8(1)（表1）");
+
+renderSingle(document.getElementById("f2-d8-q2"), {
+text: "【Y】に入るものはどれですか。",
+choices: ["8", "7", "16", "12"],
+answer: 0,
+reason: "根拠：しおりは生徒28人＋先生4人＝32枚必要。紙1枚で4枚作れるので、32÷4＝8枚必要。"
+}, "大問8(2)（表2）");
+
+/* ---------- format 2, 大問9 data ---------- */
+renderSingle(document.getElementById("f2-d9-q1"), {
+text: "【X】に入るものはどれですか。",
+choices: ["4", "6", "7", "8"],
+answer: 2,
+reason: "根拠：1回戦は8チームが2チームずつ対戦して4試合、2回戦は4チームで2試合、決勝は1試合。合計4＋2＋1＝7試合。"
+}, "大問9(1)（表1）");
+
+renderSingle(document.getElementById("f2-d9-q2"), {
+text: "【Y】に入るものはどれですか。",
+choices: ["72", "96", "84", "108"],
+answer: 1,
+reason: "根拠：1チームはフィールドの9人と、ほかの3人で12人。8チームでは12人×8チーム＝96人。"
+}, "大問9(2)（表2）");
+
+/* ---------- format 2, 大問10 data ---------- */
+renderSingle(document.getElementById("f2-d10-q1"), {
+text: "【X】に入るものはどれですか。",
+choices: ["8", "7", "10", "9"],
+answer: 0,
+reason: "根拠：絵は18枚×5クラス＝90枚。ボード7枚では12枚×7＝84枚しか貼れないので、90枚貼れる8枚必要。"
+}, "大問10(1)（表1）");
+
+renderSingle(document.getElementById("f2-d10-q2"), {
+text: "【Y】に入るものはどれですか。",
+choices: ["Tuesday, October 14", "Thursday, October 16", "Wednesday, October 15", "Wednesday, October 22"],
+answer: 2,
+reason: "根拠：準備は10月6日（月）に始まり、その8日後の10月14日（火）に終わる。展示会はその次の日、10月15日（水）に開く。"
+}, "大問10(2)（表2）");
+
+/* ---------- format 3, 大問1: choose exactly two ---------- */
+function renderPickTwo(container, set, label){
+var wrap = el("div", "q");
+wrap.appendChild(el("p", "q-label", label));
+wrap.appendChild(el("p", "q-text", "正しいものを2つ選びなさい。"));
+
+var choices = el("div", "choices choices-6");
+var selected = [];
+var judged = false;
+
+var judgeRow = el("div", "judge-row");
+var judgeBtn = el("button", "judge", "判定する");
+judgeBtn.type = "button";
+judgeBtn.disabled = true;
+var hint = el("span", "judge-hint", "あと2つ選んでください");
+judgeRow.appendChild(judgeBtn);
+judgeRow.appendChild(hint);
+
+var reasons = el("div", "reasons");
+reasons.setAttribute("aria-live", "polite");
+
+var retry = el("button", "retry", "リセット");
+retry.type = "button";
+
+var buttons = set.statements.map(function(st, i){
+var b = el("button", "choice");
+b.type = "button";
+b.setAttribute("aria-pressed", "false");
+b.appendChild(el("span", "mark", MARKS[i]));
+b.appendChild(el("span", "en", st.text));
+b.addEventListener("click", function(){
+if (judged) return;
+var at = selected.indexOf(i);
+if (at >= 0){
+selected.splice(at, 1);
+b.classList.remove("selected");
+b.setAttribute("aria-pressed", "false");
+} else if (selected.length < 2){
+selected.push(i);
+b.classList.add("selected");
+b.setAttribute("aria-pressed", "true");
+}
+var left = 2 - selected.length;
+judgeBtn.disabled = (left!== 0);
+hint.textContent = left === 0? "2つ選べました。判定できます。": "あと" + left + "つ選んでください";
+});
+choices.appendChild(b);
+return b;
+});
+
+judgeBtn.addEventListener("click", function(){
+judged = true;
+judgeBtn.disabled = true;
+var allCorrect = selected.every(function(i){ return set.statements[i].correct;});
+hint.textContent = allCorrect? "○ 両方正解です。": "× 正解は下の根拠で確認してください。";
+buttons.forEach(function(btn, j){
+btn.disabled = true;
+btn.classList.remove("selected");
+if (set.statements[j].correct) btn.classList.add("correct");
+else if (selected.indexOf(j) >= 0) btn.classList.add("wrong");
+else btn.classList.add("dim");
+});
+reasons.innerHTML = "";
+set.statements.forEach(function(st, i){
+var p = el("p");
+p.appendChild(el("span", st.correct? "r-ok": "r-ng",
+MARKS[i] + " " + (st.correct? "○": "×") + " "));
+p.appendChild(document.createTextNode(st.reason));
+reasons.appendChild(p);
+});
+reasons.classList.add("show");
+retry.classList.add("show");
+});
+
+retry.addEventListener("click", function(){
+judged = false;
+selected = [];
+buttons.forEach(function(btn){
+btn.disabled = false;
+btn.classList.remove("selected", "correct", "wrong", "dim");
+btn.setAttribute("aria-pressed", "false");
+});
+judgeBtn.disabled = true;
+hint.textContent = "あと2つ選んでください";
+reasons.className = "reasons";
+reasons.innerHTML = "";
+retry.classList.remove("show");
+});
+
+wrap.appendChild(choices);
+wrap.appendChild(judgeRow);
+wrap.appendChild(reasons);
+wrap.appendChild(retry);
+container.appendChild(wrap);
+}
+
+renderPickTwo(document.getElementById("f3-d1-q1"), {
+statements: [
+{ text: "The center closes at 9:00 p.m. on Saturdays.", correct: false,
+reason: "施設表：土曜の閉館は6:00 p.m.。"},
+{ text: "The swimming lesson costs more than admission for an adult.", correct: true,
+reason: "レッスン表：水泳は1,000円。施設表：大人の入館料は500円。"},
+{ text: "A junior high school student needs 1,300 yen for admission and the dance lesson.", correct: false,
+reason: "施設表：中学生の入館料は300円。レッスン表：ダンスは1,200円。合計1,500円。"},
+{ text: "The center is closed on the day before the swimming lesson.", correct: false,
+reason: "レッスン表：水泳は水曜日。施設表：前日の火曜日は開いている（休館は月曜日）。"},
+{ text: "Elementary school students can stay for two hours after the swimming lesson.", correct: false,
+reason: "レッスン表：水泳は5:00 p.m.終了。施設表：小学生は6:00 p.m.までに退館。残れるのは1時間。"},
+{ text: "Thursday's tennis lesson ends 30 minutes before the center closes.", correct: true,
+reason: "レッスン表：テニスは8:30 p.m.終了。施設表：木曜の閉館は9:00 p.m.。"}
+]
+}, "大問1(1)");
+
+renderPickTwo(document.getElementById("f3-d1-q2"), {
+statements: [
+{ text: "The yoga lesson starts before the center opens.", correct: false,
+reason: "レッスン表：ヨガは土曜10:00 a.m.開始。施設表：開館は9:00 a.m.。"},
+{ text: "An adult needs 1,000 yen for admission and the yoga lesson.", correct: false,
+reason: "施設表：大人の入館料は500円。レッスン表：ヨガは800円。合計1,300円。"},
+{ text: "Sunday's soccer lesson ends when the center closes.", correct: true,
+reason: "レッスン表：サッカーは5:00 p.m.終了。施設表：日曜の閉館も5:00 p.m.。"},
+{ text: "The badminton lesson costs more than the dance lesson.", correct: false,
+reason: "レッスン表：バドミントンは900円、ダンスは1,200円。"},
+{ text: "The tennis lesson costs 800 yen more than adult admission.", correct: true,
+reason: "レッスン表：テニスは1,300円。施設表：大人の入館料は500円。差は800円。"},
+{ text: "The dance lesson ends after the center closes on Friday.", correct: false,
+reason: "レッスン表：ダンスは金曜7:30 p.m.終了。施設表：金曜の閉館は9:00 p.m.。"}
+]
+}, "大問1(2)");
+
+/* ---------- format 3, 大問2: cafe menu + lunch sets ---------- */
+renderPickTwo(document.getElementById("f3-d2-q1"), {
+statements: [
+{ text: "Pasta alone costs more than Set A.", correct: true,
+reason: "メニュー表：パスタは900円。セット表：Set Aは850円。"},
+{ text: "Every lunch set comes with orange juice, coffee, or tea.", correct: false,
+reason: "セット表：Set Cはスープ・サラダ・ケーキで、オレンジジュース・コーヒー・紅茶のどれも付いていない。"},
+{ text: "With 1,500 yen, you can buy Set D and a salad.", correct: false,
+reason: "セット表：Set Dは1,200円。メニュー表：サラダは400円。合計1,600円で、1,500円では足りない。"},
+{ text: "You save 200 yen with Set B.", correct: true,
+reason: "メニュー表：パスタ900円＋サラダ400円＋コーヒー400円＝1,700円。セット表：Set Bは1,500円。差は200円。"},
+{ text: "You can have Set B on Sunday.", correct: false,
+reason: "セット表：Set Bにはパスタが入っている。メニュー表：パスタは平日だけ注文できるので、日曜は注文できない。"},
+{ text: "Two people need 2,600 yen if they each have Set C and an orange juice.", correct: false,
+reason: "セット表：Set Cは1,100円。メニュー表：オレンジジュースは300円。1人1,400円なので、2人で2,800円。"}
+]
+}, "大問2(1)");
+
+renderPickTwo(document.getElementById("f3-d2-q2"), {
+statements: [
+{ text: "You can have Set C on Monday.", correct: false,
+reason: "セット表：Set Cにはケーキが入っている。メニュー表：ケーキは週末だけ注文できるので、月曜は注文できない。"},
+{ text: "Set A is the cheapest of the four sets.", correct: true,
+reason: "セット表：Set Aは850円で、次に安いSet C（1,100円）より安い。"},
+{ text: "Set C with coffee costs 1,400 yen.", correct: false,
+reason: "セット表：Set Cは1,100円。メニュー表：コーヒーは400円。合計1,500円。"},
+{ text: "Set D costs the same as a sandwich and soup.", correct: false,
+reason: "セット表：Set Dは1,200円。メニュー表：サンドイッチ650円＋スープ350円＝1,000円。"},
+{ text: "Two people can each have Set A and a salad for 2,500 yen in total.", correct: true,
+reason: "セット表：Set Aは850円。メニュー表：サラダは400円。1人1,250円なので、2人で2,500円。"},
+{ text: "A cake and an orange juice cost more than Set C.", correct: false,
+reason: "メニュー表：ケーキ450円＋オレンジジュース300円＝750円。セット表：Set Cは1,100円。"}
+]
+}, "大問2(2)");
+
+/* ---------- format 3, 大問3: library hours/borrowing + events ---------- */
+renderPickTwo(document.getElementById("f3-d3-q1"), {
+statements: [
+{ text: "English Talk ends two hours before the library closes.", correct: true,
+reason: "イベント表：English Talkは水曜5:00 p.m.終了。図書館表：水曜の閉館は7:00 p.m.で、差は2時間。"},
+{ text: "Story Time starts when the library opens on Saturday.", correct: false,
+reason: "イベント表：Story Timeは10:30 a.m.開始。図書館表：土曜の開館は9:30 a.m.。"},
+{ text: "Story Time is longer than English Talk.", correct: false,
+reason: "イベント表：Story Timeは30分、English Talkは1時間。"},
+{ text: "The library is closed on the day before Book Club.", correct: false,
+reason: "イベント表：Book Clubは金曜日。図書館表：前日の木曜日は開いている（休館は月曜日）。"},
+{ text: "The study room closes at 4:30 p.m. on Sunday.", correct: true,
+reason: "図書館表：日曜の閉館は5:00 p.m.で、学習室はその30分前に閉まる。"},
+{ text: "Computer Class ends after the library closes on Thursday.", correct: false,
+reason: "イベント表：Computer Classは7:00 p.m.終了。図書館表：木曜の閉館も7:00 p.m.。"}
+]
+}, "大問3(1)");
+
+renderPickTwo(document.getElementById("f3-d3-q2"), {
+statements: [
+{ text: "The study room closes one hour after Movie Day ends on Saturday.", correct: false,
+reason: "イベント表：Movie Dayは土曜4:00 p.m.終了。図書館表：土曜の閉館は6:00 p.m.で、学習室はその30分前の5:30 p.m.に閉まる。差は1時間30分。"},
+{ text: "Movie Day is longer than Science Workshop.", correct: false,
+reason: "イベント表：Movie DayもScience Workshopも2時間で、同じ長さ。"},
+{ text: "Adults can borrow ten books after Book Club ends on Friday.", correct: true,
+reason: "イベント表：Book Clubは金曜6:30 p.m.終了。図書館表：金曜の閉館は7:00 p.m.で、大人は10冊まで借りられる。"},
+{ text: "The study room closes at 7:00 p.m. on Friday.", correct: false,
+reason: "図書館表：金曜の閉館は7:00 p.m.で、学習室はその30分前の6:30 p.m.に閉まる。"},
+{ text: "Computer Class is for junior high school students.", correct: false,
+reason: "イベント表：Computer Classは大人向け。"},
+{ text: "Science Workshop starts three hours after the library opens on Sunday.", correct: true,
+reason: "イベント表：Science Workshopは日曜1:00 p.m.開始。図書館表：日曜の開館は10:00 a.m.で、差は3時間。"}
+]
+}, "大問3(2)");
+
+/* ---------- format 3, 大問4: train timetable + bus transfer ---------- */
+renderPickTwo(document.getElementById("f3-d4-q1"), {
+statements: [
+{ text: "Train B arrives at Midori Station before the 8:40 bus leaves.", correct: false,
+reason: "電車表：Train Bは8:47 a.m.にMidori駅に着く。バス表：8:40 a.m.のバスはその前に出る。"},
+{ text: "If you take Train A, you can catch the 8:40 bus.", correct: true,
+reason: "電車表：Train Aは8:32 a.m.着。バス表：8:40 a.m.発まで8分あり、乗り換えに必要な5分以上ある。"},
+{ text: "If you take Train C, you can catch the 9:05 bus.", correct: false,
+reason: "電車表：Train Cは9:02 a.m.着。バス表：9:05 a.m.発まで3分しかなく、乗り換えに必要な5分に足りない。"},
+{ text: "If you take Train B, you can catch the 8:52 bus.", correct: true,
+reason: "電車表：Train Bは8:47 a.m.着。バス表：8:52 a.m.発までちょうど5分あり、乗り換えできる。"},
+{ text: "The bus ride is longer than the train ride.", correct: false,
+reason: "電車表：電車は27分かかる。バス表：バスは15分かかる。"},
+{ text: "If you take Train D, you can arrive at City Hall by 9:40.", correct: false,
+reason: "電車表：Train Dは9:17 a.m.着。バス表：9:20 a.m.発のバスまで3分しかなく乗れないので、9:40までに着けない。"}
+]
+}, "大問4(1)");
+
+renderPickTwo(document.getElementById("f3-d4-q2"), {
+statements: [
+{ text: "If you take Train B, you arrive at City Hall 12 minutes later than if you take Train A.", correct: true,
+reason: "電車表：Train Aは8:32 a.m.着、Train Bは8:47 a.m.着。バス表：それぞれ8:40 a.m.発（8:55 a.m.着）と8:52 a.m.発（9:07 a.m.着）に乗れるので、到着の差は12分。"},
+{ text: "The 8:40 bus arrives at City Hall at 9:00.", correct: false,
+reason: "バス表：8:40 a.m.発のバスは8:55 a.m.に市役所に着く。"},
+{ text: "You need 40 minutes from Sakura Station to City Hall if you take Train A and the 8:40 bus.", correct: false,
+reason: "電車表：Train Aは8:05 a.m.にSakura駅を出る。バス表：市役所には8:55 a.m.に着くので、50分かかる。"},
+{ text: "Train D arrives at Midori Station before the 9:05 bus leaves.", correct: false,
+reason: "電車表：Train Dは9:17 a.m.にMidori駅に着く。バス表：9:05 a.m.発のバスはその前に出る。"},
+{ text: "The 9:05 bus arrives at City Hall before Train D arrives at Midori Station.", correct: false,
+reason: "バス表：9:05 a.m.発のバスは9:20 a.m.に市役所に着く。電車表：Train Dは9:17 a.m.にMidori駅に着く。"},
+{ text: "If you take Train B and the 8:52 bus, you arrive at City Hall at 9:07.", correct: true,
+reason: "電車表：Train Bは8:47 a.m.着で、5分後のバスに乗れる。バス表：8:52 a.m.発のバスは9:07 a.m.に市役所に着く。"}
+]
+}, "大問4(2)");
+
+/* ---------- format 3, 大問5: weather forecast + weekend plans ---------- */
+renderPickTwo(document.getElementById("f3-d5-q1"), {
+statements: [
+{ text: "Saturday is colder than Sunday.", correct: false,
+reason: "天気表：土曜は24°C、日曜は19°C。"},
+{ text: "The school will cancel the picnic.", correct: false,
+reason: "予定表：ピクニックは土曜に公園で行う。天気表：土曜の降水確率は10％で、50％より低い。"},
+{ text: "Students need a notebook for the soccer game.", correct: false,
+reason: "予定表：サッカーの試合に必要なのはユニフォームと水筒。ノートは月曜の博物館見学に必要。"},
+{ text: "The school will cancel the soccer game on Sunday.", correct: true,
+reason: "予定表：サッカーの試合は日曜に校庭で行う。天気表：日曜の降水確率は80％で、50％以上なので中止になる。"},
+{ text: "The school will cancel the museum visit on Monday.", correct: false,
+reason: "予定表：博物館見学は月曜に屋内の博物館で行う。天気表：月曜の降水確率は30％で50％より低く、屋外イベントの中止条件にも当てはまらない。"},
+{ text: "The school will not cancel star watching, so students should bring warm jackets.", correct: true,
+reason: "予定表：星空観察は土曜の夜に公園で行い、暖かい上着が必要。天気表：土曜の降水確率は10％で、50％より低い。"}
+]
+}, "大問5(1)");
+
+renderPickTwo(document.getElementById("f3-d5-q2"), {
+statements: [
+{ text: "Sunday is the warmest of the three days.", correct: false,
+reason: "天気表：日曜は19°Cで、土曜24°C、月曜21°Cより寒い。"},
+{ text: "Students should bring hats for the picnic because Saturday will be sunny.", correct: true,
+reason: "予定表：ピクニックは土曜で、昼食と帽子が必要。天気表：土曜は晴れ。"},
+{ text: "Students should bring a notebook on the cloudy day.", correct: true,
+reason: "天気表：曇りの日は月曜。予定表：月曜の博物館見学にはノートが必要。"},
+{ text: "The students will play soccer on Sunday because it will be rainy.", correct: false,
+reason: "予定表：サッカーの試合は日曜に校庭で行う。天気表：日曜の降水確率は80％で、50％以上のため中止になる。"},
+{ text: "The chance of rain on Saturday is higher than on Monday.", correct: false,
+reason: "天気表：土曜の降水確率は10％、月曜は30％。"},
+{ text: "The school will hold the picnic on the rainiest day.", correct: false,
+reason: "予定表：ピクニックは土曜。天気表：降水確率がいちばん高いのは日曜の80％。"}
+]
+}, "大問5(2)");
+
+/* ---------- format 3, 大問6: movie ticket prices + discounts ---------- */
+renderPickTwo(document.getElementById("f3-d6-q1"), {
+statements: [
+{ text: "A junior high school student pays 1,000 yen on Tuesday.", correct: true,
+reason: "料金表：中学生は1,200円。割引表：火曜は全員1,000円。"},
+{ text: "An elementary school student pays 800 yen on Sunday.", correct: false,
+reason: "料金表：小学生は800円。割引表：日曜は小学生が半額なので、400円。"},
+{ text: "A high school student pays 1,300 yen after 4:00 p.m. on Wednesday.", correct: true,
+reason: "料金表：高校生は1,500円。割引表：平日の4:00 p.m.以降は200円引きで、1,300円。"},
+{ text: "An adult pays 1,600 yen on Tuesday.", correct: false,
+reason: "料金表：大人は1,800円。割引表：火曜は全員1,000円。"},
+{ text: "A junior high school student pays 600 yen on Sunday.", correct: false,
+reason: "料金表：中学生は1,200円。割引表：日曜の半額は小学生だけなので、中学生は1,200円。"},
+{ text: "Two elementary school students pay 1,600 yen in total on Sunday.", correct: false,
+reason: "料金表：小学生は800円。割引表：日曜は半額で1人400円なので、2人で800円。"}
+]
+}, "大問6(1)");
+
+renderPickTwo(document.getElementById("f3-d6-q2"), {
+statements: [
+{ text: "A high school student pays 1,500 yen on Tuesday.", correct: false,
+reason: "料金表：高校生は1,500円。割引表：火曜は全員1,000円。"},
+{ text: "An adult and an elementary school student pay 2,600 yen in total on Sunday.", correct: false,
+reason: "料金表：大人は1,800円。割引表：日曜は小学生が半額で400円なので、合計2,200円。"},
+{ text: "A junior high school student pays 1,200 yen after 4:00 p.m. on Monday.", correct: false,
+reason: "料金表：中学生は1,200円。割引表：平日の4:00 p.m.以降は200円引きで、1,000円。"},
+{ text: "An elementary school student pays 400 yen on Tuesday.", correct: false,
+reason: "料金表：小学生は800円。割引表：火曜は全員1,000円だが、いちばん安い料金が使われるので800円。"},
+{ text: "Two junior high school students pay 2,000 yen in total after 4:00 p.m. on Friday.", correct: true,
+reason: "料金表：中学生は1,200円。割引表：平日の4:00 p.m.以降は200円引きで1人1,000円なので、2人で2,000円。"},
+{ text: "Two adults and an elementary school student pay 4,000 yen in total on Sunday.", correct: true,
+reason: "料金表：大人は1,800円で2人分3,600円。割引表：日曜は小学生が半額で400円なので、合計4,000円。"}
+]
+}, "大問6(2)");
+
+/* ---------- format 3, 大問7: sports shop items + services ---------- */
+renderPickTwo(document.getElementById("f3-d7-q1"), {
+statements: [
+{ text: "A member pays 1,500 yen for a cap.", correct: false,
+reason: "商品表：帽子は1,800円で在庫は0個。サービス表：会員の300円引きは2,000円以上の買い物だけなので、帽子1つでは割引にならない。"},
+{ text: "Delivery is free if you buy two water bottles.", correct: false,
+reason: "商品表：水筒は1個1,200円なので、2個で2,400円。サービス表：配達が無料になるのは8,000円以上の買い物。"},
+{ text: "Delivery is free if you buy only running shoes.", correct: false,
+reason: "商品表：ランニングシューズは5,500円。サービス表：配達が無料になるのは8,000円以上の買い物。"},
+{ text: "A member pays 2,100 yen for a soccer ball.", correct: true,
+reason: "商品表：サッカーボールは2,400円。サービス表：会員は2,000円以上の買い物で300円引きなので、2,100円。"},
+{ text: "You can get free wrapping for a tennis racket as a gift.", correct: true,
+reason: "商品表：テニスラケットは6,800円。サービス表：2,000円以上の贈り物は包装が無料。"},
+{ text: "There are more tennis rackets than soccer balls in stock.", correct: false,
+reason: "商品表：テニスラケットの在庫は2個、サッカーボールは5個。"}
+]
+}, "大問7(1)");
+
+renderPickTwo(document.getElementById("f3-d7-q2"), {
+statements: [
+{ text: "Delivery is free if you buy a tennis racket and a water bottle.", correct: true,
+reason: "商品表：テニスラケット6,800円＋水筒1,200円＝8,000円。サービス表：8,000円以上の買い物は配達が無料。"},
+{ text: "A member pays 5,200 yen for running shoes.", correct: true,
+reason: "商品表：ランニングシューズは5,500円。サービス表：会員は300円引きなので、5,200円。"},
+{ text: "You can get free wrapping for a water bottle as a gift.", correct: false,
+reason: "商品表：水筒は1,200円。サービス表：包装が無料になるのは2,000円以上の贈り物。"},
+{ text: "A member pays 4,600 yen for two soccer balls.", correct: false,
+reason: "商品表：サッカーボールは2個で4,800円。サービス表：会員は300円引きなので、4,500円。"},
+{ text: "Gloves and a cap are both in stock.", correct: false,
+reason: "商品表：手袋の在庫は6個あるが、帽子の在庫は0個。"},
+{ text: "Running shoes are the cheapest item at the shop.", correct: false,
+reason: "商品表：ランニングシューズは5,500円で、水筒1,200円のほうが安い。"}
+]
+}, "大問7(2)");
+
+/* ---------- format 3, 大問8: delivery days + box prices ---------- */
+renderPickTwo(document.getElementById("f3-d8-q1"), {
+statements: [
+{ text: "You can send a 4-kg box to the East area on Monday for 800 yen.", correct: false,
+reason: "配達表：東地区の配達日は水曜と土曜で、月曜は配達がない。料金表：4kgは中くらいの箱で800円。"},
+{ text: "Cold delivery of a 1-kg box to the South area on Friday costs 600 yen.", correct: false,
+reason: "配達表：南地区は金曜に配達がある。料金表：1kgは小さい箱で600円、冷蔵配達は200円増しで、合計800円。"},
+{ text: "You can send a 4-kg box to the North area on Thursday for 800 yen.", correct: true,
+reason: "配達表：北地区の配達日は月曜と木曜。料金表：4kgは中くらいの箱で800円。"},
+{ text: "You can send a 1-kg box to the West area on Wednesday with cold delivery for 800 yen.", correct: true,
+reason: "配達表：西地区は水曜に配達がある。料金表：1kgは小さい箱で600円、冷蔵配達は200円増しで、合計800円。"},
+{ text: "You can send a 7-kg box to the West area on Sunday for 1,100 yen.", correct: false,
+reason: "配達表：西地区の配達日は月曜・水曜・金曜で、日曜は配達がない。料金表：7kgは大きい箱で1,100円。"},
+{ text: "Express delivery of a 9-kg box to the East area on Saturday costs 1,100 yen.", correct: false,
+reason: "配達表：東地区は土曜に配達がある。料金表：9kgは大きい箱で1,100円、速達は400円増しで、合計1,500円。"}
+]
+}, "大問8(1)");
+
+renderPickTwo(document.getElementById("f3-d8-q2"), {
+statements: [
+{ text: "Express delivery of a 3-kg box to the North area on Monday costs 1,000 yen.", correct: false,
+reason: "配達表：北地区は月曜に配達がある。料金表：3kgは中くらいの箱で800円、速達は400円増しで、合計1,200円。"},
+{ text: "You can send a 6-kg box to the South area on Friday for 1,100 yen.", correct: true,
+reason: "配達表：南地区の配達日は火曜と金曜。料金表：6kgは大きい箱で1,100円。"},
+{ text: "You can send a 7-kg box to the East area on Thursday for 1,100 yen.", correct: false,
+reason: "配達表：東地区の配達日は水曜と土曜で、木曜は配達がない。料金表：7kgは大きい箱で1,100円。"},
+{ text: "Cold and express delivery of a 2-kg box to the West area on Friday costs 1,000 yen.", correct: false,
+reason: "配達表：西地区は金曜に配達がある。料金表：2kgは小さい箱で600円に、冷蔵200円と速達400円を足すと合計1,200円。"},
+{ text: "You can send a 5-kg box to the North area on Wednesday for 800 yen.", correct: false,
+reason: "配達表：北地区の配達日は月曜と木曜で、水曜は配達がない。料金表：5kgは中くらいの箱で800円。"},
+{ text: "Sending two 1-kg boxes to the West area on Monday costs 1,200 yen in total.", correct: true,
+reason: "配達表：西地区は月曜に配達がある。料金表：1kgは小さい箱で600円なので、2個で1,200円。"}
+]
+}, "大問8(2)");
+
+/* ---------- format 3, 大問9: curry recipe + what we have at home ---------- */
+renderPickTwo(document.getElementById("f3-d9-q1"), {
+statements: [
+{ text: "You have enough potatoes for six people, but not for eight people.", correct: true,
+reason: "レシピ表：じゃがいもは6人分で600g、8人分で800g必要。家にあるもの表：700gあるので、600g < 700g < 800g。"},
+{ text: "You need 800 g of rice for eight people.", correct: false,
+reason: "レシピ表：米は4人分で600gなので、8人分は1,200g。"},
+{ text: "You have enough carrots for eight people.", correct: false,
+reason: "レシピ表：8人分にはにんじんが6本必要。家にあるもの表：4本しかない。"},
+{ text: "You need to buy one more onion for eight people.", correct: false,
+reason: "レシピ表：8人分には玉ねぎが4個必要。家にあるもの表：5個あるので、買う必要はない。"},
+{ text: "You need 1,000 g of chicken for eight people, and you have just enough.", correct: true,
+reason: "レシピ表：鶏肉は4人分で500gなので、8人分は1,000g必要。家にあるもの表：1,000gあるので、ちょうど足りる。"},
+{ text: "Potatoes for four people weigh more than rice for four people.", correct: false,
+reason: "レシピ表：4人分はじゃがいも400g、米600gで、米のほうが重い。"}
+]
+}, "大問9(1)");
+
+renderPickTwo(document.getElementById("f3-d9-q2"), {
+statements: [
+{ text: "For six people, you need 300 g of rice.", correct: false,
+reason: "レシピ表：米は4人分で600g、1人分は150gなので、6人分は900g。"},
+{ text: "You have enough onions for ten people.", correct: true,
+reason: "レシピ表：玉ねぎは4人分で2個なので、10人分は5個必要。家にあるもの表：5個あるので、ちょうど足りる。"},
+{ text: "You need to buy more chicken for six people.", correct: false,
+reason: "レシピ表：鶏肉は6人分で750g必要。家にあるもの表：1,000gあるので、買う必要はない。"},
+{ text: "You have two more carrots than you need for four people.", correct: false,
+reason: "レシピ表：4人分にはにんじんが3本必要。家にあるもの表：4本あるので、多いのは1本。"},
+{ text: "You have enough rice for ten people.", correct: false,
+reason: "レシピ表：米は10人分で1,500g必要。家にあるもの表：1,200gしかない。"},
+{ text: "You have enough tomatoes for six people, but not for eight people.", correct: true,
+reason: "レシピ表：トマトは6人分で6個、8人分で8個必要。家にあるもの表：7個あるので、6個 < 7個 < 8個。"}
+]
+}, "大問9(2)");
+
+/* ---------- format 3, 大問10: tournament results + rules ---------- */
+renderPickTwo(document.getElementById("f3-d10-q1"), {
+statements: [
+{ text: "Red has more points than any other team now.", correct: true,
+reason: "結果表とルール表：Redは3勝1分けで10点、Blueは2勝2分けで8点、Greenは2勝1分けで7点。Yellowは3点、Whiteは0点で下位なので、Redがいちばん多い。"},
+{ text: "Red has nine points.", correct: false,
+reason: "結果表：Redは3勝1分け。ルール表：勝ち3点、分け1点なので、3×3＋1＝10点。"},
+{ text: "Green has more points than Blue.", correct: false,
+reason: "結果表とルール表：Greenは2勝1分けで7点、Blueは2勝2分けで8点。"},
+{ text: "Yellow scored more goals than Red.", correct: false,
+reason: "結果表：Yellowのゴールは3、Redのゴールは8。"},
+{ text: "If Green wins one more game, it will have nine points.", correct: false,
+reason: "結果表とルール表：Greenは今7点で、勝つと3点増えるので10点になる。"},
+{ text: "Green scored more goals than Blue, but Green has fewer points than Blue.", correct: true,
+reason: "結果表：ゴールはGreenが7、Blueが6。ルール表で計算すると、勝ち点はGreenが7点、Blueが8点。"}
+]
+}, "大問10(1)");
+
+renderPickTwo(document.getElementById("f3-d10-q2"), {
+statements: [
+{ text: "If Yellow draws one more game, it will have five points.", correct: false,
+reason: "結果表とルール表：Yellowは1勝で3点。分けると1点増えるので、4点になる。"},
+{ text: "If White wins one more game, it will have three points.", correct: true,
+reason: "結果表：Whiteは4敗で0点。ルール表：勝つと3点増えるので、3点になる。"},
+{ text: "If Yellow and White each win one more game, they will have nine points in total.", correct: true,
+reason: "結果表とルール表：Yellowは今3点で勝つと6点、Whiteは今0点で勝つと3点。合計9点。"},
+{ text: "Yellow and White have four points in total now.", correct: false,
+reason: "結果表とルール表：Yellowは1勝で3点、Whiteは4敗で0点。合計3点。"},
+{ text: "White scored more goals than Yellow.", correct: false,
+reason: "結果表：Whiteのゴールは1、Yellowのゴールは3。"},
+{ text: "White has one point now.", correct: false,
+reason: "結果表：Whiteは4敗。ルール表：負けは0点なので、Whiteは0点。"}
+]
+}, "大問10(2)");
+
+/* ---------- chapter daimon indexes + cover counts ----------
+Built from the section.daimon blocks on each page, in order,
+so adding 大問2, 大問3, ... extends the index and the cover
+count automatically. A daimon without an id gets f<format>-d<n>. */
+function daimonsOn(pageId){
+var page = document.getElementById(pageId);
+return page? page.querySelectorAll(".daimon"): [];
+}
+document.querySelectorAll("[data-daimon-index-for]").forEach(function(list){
+var pageId = list.getAttribute("data-daimon-index-for");
+var formatNo = pageId.replace("page-format", "");
+daimonsOn(pageId).forEach(function(daimon, i){
+var n = i + 1;
+var label = "大問" + n;
+if (!daimon.id) daimon.id = "f" + formatNo + "-d" + n;
+daimon.setAttribute("aria-label", "形式" + formatNo + " " + label);
+var title = daimon.querySelector(".daimon-title");
+if (title) title.textContent = label;
+var li = el("li");
+var a = el("a", null, label);
+a.href = "#" + daimon.id;
+li.appendChild(a);
+list.appendChild(li);
+});
+});
+document.querySelectorAll("[data-count-for]").forEach(function(span){
+var n = daimonsOn(span.getAttribute("data-count-for")).length;
+span.textContent = "全" + n + "大問";
+});
+
+/* ---------- page routing ----------
+#cover / #format1 / #format2 / #format3 switch pages.
+#f1-d2 etc. open that format's page at that daimon. */
+var PAGE_IDS = {
+cover: "page-cover",
+format1: "page-format1",
+format2: "page-format2",
+format3: "page-format3"
+};
+function showPage(page, targetId){
+Object.keys(PAGE_IDS).forEach(function(key){
+document.getElementById(PAGE_IDS[key]).classList.toggle("active", key === page);
+});
+document.querySelectorAll("[data-page-link]").forEach(function(a){
+if (a.getAttribute("data-page-link") === page) a.setAttribute("aria-current", "page");
+else a.removeAttribute("aria-current");
+});
+var target = targetId? document.getElementById(targetId): null;
+if (target){
+requestAnimationFrame(function(){
+target.scrollIntoView({ block: "start"});
+target.classList.remove("landed");
+void target.offsetWidth;
+target.classList.add("landed");
+});
+} else {
+window.scrollTo(0, 0);
+}
+}
+function route(){
+var h = location.hash.replace(/^#/, "");
+if (PAGE_IDS[h]){ showPage(h, null); return;}
+var m = h.match(/^f([123])-d\d+$/);
+if (m){ showPage("format" + m[1], h); return;}
+showPage("cover", null);
+}
+window.addEventListener("hashchange", route);
+route();
+</script>
+</body>
+</html>
