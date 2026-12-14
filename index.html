@@ -1450,7 +1450,7 @@ svg.chart{max-width:100%}
 <tr><td>Tuesday</td><td>Everyone pays 1,000 yen.</td></tr>
 <tr><td>Sunday</td><td>Elementary school students pay half price.</td></tr>
 <tr><td>Weekdays after 4:00 p.m.</td><td>Junior high and high school students pay 200 yen less.</td></tr>
-<tr><td colspan="2">You can use only one discount. You pay the cheapest price.</td></tr>
+<tr><td colspan="2">You can use only one discount. You pay the cheapest price, including the regular price.</td></tr>
 </table>
 </div>
 </div>
@@ -2501,34 +2501,34 @@ reason: "商品表：ランニングシューズは5,500円で、水筒1,200円�
 renderPickTwo(document.getElementById("f3-d8-q1"), {
 statements: [
 { text: "You can send a 4-kg box to the East area on Monday for 800 yen.", correct: false,
-reason: "配達表：東地区の配達日は水曜と土曜で、月曜は配達がない。料金表：4kgは中くらいの箱で800円。"},
+reason: "送れる日表：東地区へ送れるのは水曜と土曜で、月曜は送れない。料金表：4kgは中くらいの箱で800円。"},
 { text: "Cold delivery of a 1-kg box to the South area on Friday costs 600 yen.", correct: false,
-reason: "配達表：南地区は金曜に配達がある。料金表：1kgは小さい箱で600円、冷蔵配達は200円増しで、合計800円。"},
+reason: "送れる日表：南地区へは金曜に送れる。料金表：1kgは小さい箱で600円、冷蔵配達は200円増しで、合計800円。"},
 { text: "You can send a 4-kg box to the North area on Thursday for 800 yen.", correct: true,
-reason: "配達表：北地区の配達日は月曜と木曜。料金表：4kgは中くらいの箱で800円。"},
+reason: "送れる日表：北地区へ送れるのは月曜と木曜。料金表：4kgは中くらいの箱で800円。"},
 { text: "You can send a 1-kg box to the West area on Wednesday with cold delivery for 800 yen.", correct: true,
-reason: "配達表：西地区は水曜に配達がある。料金表：1kgは小さい箱で600円、冷蔵配達は200円増しで、合計800円。"},
+reason: "送れる日表：西地区へは水曜に送れる。料金表：1kgは小さい箱で600円、冷蔵配達は200円増しで、合計800円。"},
 { text: "You can send a 7-kg box to the West area on Sunday for 1,100 yen.", correct: false,
-reason: "配達表：西地区の配達日は月曜・水曜・金曜で、日曜は配達がない。料金表：7kgは大きい箱で1,100円。"},
+reason: "送れる日表：西地区へ送れるのは月曜・水曜・金曜で、日曜は送れない。料金表：7kgは大きい箱で1,100円。"},
 { text: "Express delivery of a 9-kg box to the East area on Saturday costs 1,100 yen.", correct: false,
-reason: "配達表：東地区は土曜に配達がある。料金表：9kgは大きい箱で1,100円、速達は400円増しで、合計1,500円。"}
+reason: "送れる日表：東地区へは土曜に送れる。料金表：9kgは大きい箱で1,100円、速達は400円増しで、合計1,500円。"}
 ]
 }, "大問8(1)");
 
 renderPickTwo(document.getElementById("f3-d8-q2"), {
 statements: [
 { text: "Express delivery of a 3-kg box to the North area on Monday costs 1,000 yen.", correct: false,
-reason: "配達表：北地区は月曜に配達がある。料金表：3kgは中くらいの箱で800円、速達は400円増しで、合計1,200円。"},
+reason: "送れる日表：北地区へは月曜に送れる。料金表：3kgは中くらいの箱で800円、速達は400円増しで、合計1,200円。"},
 { text: "You can send a 6-kg box to the South area on Friday for 1,100 yen.", correct: true,
-reason: "配達表：南地区の配達日は火曜と金曜。料金表：6kgは大きい箱で1,100円。"},
+reason: "送れる日表：南地区へ送れるのは火曜と金曜。料金表：6kgは大きい箱で1,100円。"},
 { text: "You can send a 7-kg box to the East area on Thursday for 1,100 yen.", correct: false,
-reason: "配達表：東地区の配達日は水曜と土曜で、木曜は配達がない。料金表：7kgは大きい箱で1,100円。"},
+reason: "送れる日表：東地区へ送れるのは水曜と土曜で、木曜は送れない。料金表：7kgは大きい箱で1,100円。"},
 { text: "Cold and express delivery of a 2-kg box to the West area on Friday costs 1,000 yen.", correct: false,
-reason: "配達表：西地区は金曜に配達がある。料金表：2kgは小さい箱で600円に、冷蔵200円と速達400円を足すと合計1,200円。"},
+reason: "送れる日表：西地区へは金曜に送れる。料金表：2kgは小さい箱で600円に、冷蔵200円と速達400円を足すと合計1,200円。"},
 { text: "You can send a 5-kg box to the North area on Wednesday for 800 yen.", correct: false,
-reason: "配達表：北地区の配達日は月曜と木曜で、水曜は配達がない。料金表：5kgは中くらいの箱で800円。"},
+reason: "送れる日表：北地区へ送れるのは月曜と木曜で、水曜は送れない。料金表：5kgは中くらいの箱で800円。"},
 { text: "Sending two 1-kg boxes to the West area on Monday costs 1,200 yen in total.", correct: true,
-reason: "配達表：西地区は月曜に配達がある。料金表：1kgは小さい箱で600円なので、2個で1,200円。"}
+reason: "送れる日表：西地区へは月曜に送れる。料金表：1kgは小さい箱で600円なので、2個で1,200円。"}
 ]
 }, "大問8(2)");
 
