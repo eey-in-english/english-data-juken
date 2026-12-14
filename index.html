@@ -383,8 +383,37 @@ padding:20px 22px;
 }
 @media (max-width:600px){
 .card{padding:18px 14px}
-table{font-size:.95rem}
-th,td{padding:9px 8px}
+/* phone widths only (<=600px): nothing in this block applies at
+   tablet widths (601px and up), whose rules above stay untouched.
+   Tables shrink and wrap instead of overflowing the card: numeric
+   headings may wrap, cells may break long words, and tables with
+   four or more columns get a fixed layout so no column can push
+   the table wider than the card. */
+table{font-size:.92rem}
+th,td{padding:9px 7px; word-break:normal; overflow-wrap:anywhere}
+caption{overflow-wrap:anywhere}
+td.num,th.num{white-space:normal}
+.card:has(>table),.tables-2{overflow-x:auto; max-width:100%}
+.tables-2{grid-template-columns:minmax(0,1fr)}
+table:not(.lesson-table):has(tr>th:nth-child(4)){table-layout:fixed; font-size:.86rem}
+table:not(.lesson-table):has(tr>th:nth-child(4)) th,
+table:not(.lesson-table):has(tr>th:nth-child(4)) td{padding:8px 4px}
+table:not(.lesson-table):has(tr>th:nth-child(4)) th:first-child{width:26%}
+table:not(.lesson-table):has(tr>th:nth-child(5)) th:first-child{width:23%}
+/* choices and headings wrap within the phone width */
+.choices-4{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.choices-6{grid-template-columns:minmax(0,1fr)}
+button.choice{min-width:0; overflow-wrap:anywhere}
+.q-text,.dialogue p,.feedback,.reasons p{overflow-wrap:anywhere}
+.cover h1{white-space:normal; overflow-wrap:anywhere}
+.chapter-head h2{word-break:normal; overflow-wrap:anywhere}
+.daimon-title{white-space:normal; overflow-wrap:anywhere}
+.daimon-head .format-note{min-width:0}
+.toc .toc-title{word-break:normal; overflow-wrap:anywhere}
+.exam-types .type-name,.exam-types .marks{white-space:normal; overflow-wrap:anywhere}
+.page-nav-track{grid-template-columns:repeat(4,minmax(0,1fr))}
+.daimon-index{grid-template-columns:repeat(4,minmax(0,1fr))}
+svg.chart{max-width:100%}
 /* five-column lesson tables: keep the time column on one line and
    let the other columns shrink and wrap instead of overflowing */
 .lesson-table{font-size:.78rem; letter-spacing:0; table-layout:fixed}
