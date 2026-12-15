@@ -346,6 +346,17 @@ main,.page-nav-inner{max-width:1180px}
 .daimon{display:grid; column-gap:24px; align-items:start; scroll-margin-top:80px}
 .daimon-head{grid-column:1 / -1}
 .daimon>.card{margin-bottom:16px}
+/* pinned left cards taller than the landscape viewport scroll
+   internally, so their bottom rows stay reachable */
+#page-format1 .daimon>.card,
+#page-format2 .daimon>.dialogue,
+#page-format3 .daimon>.card:nth-child(2){
+max-height:calc(100vh - 96px);
+max-height:calc(100dvh - 96px);
+overflow-y:auto;
+overscroll-behavior:contain;
+-webkit-overflow-scrolling:touch;
+}
 
 /* format 1: chart/table pinned left, four sub-questions right */
 #page-format1 .daimon{grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr)}
